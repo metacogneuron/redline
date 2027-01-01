@@ -1,0 +1,8 @@
+{
+  "num_prompts": 2400,
+  "updated_prompts": 890,
+  "skipped_ties": 1510,
+  "opt_steps": 111,
+  "final_avg_reward_100": 0.6174,
+  "total_minutes": 129.29
+}

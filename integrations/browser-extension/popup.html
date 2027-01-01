@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    body {
+      width: 310px;
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #151b26;
+      background: #fafbfd;
+    }
+    .head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: #151b26;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Georgia, serif;
+      font-size: 14px;
+      border-bottom: 3px solid #d93848;
+      box-sizing: border-box;
+    }
+    .pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #eef2f7;
+      color: #556072;
+    }
+    .pill.ok { background: #ecfdf5; color: #0f8b6d; }
+    .pill.err { background: #fef1f2; color: #d93848; }
+    label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #556072;
+      margin: 10px 0 4px;
+    }
+    input[type="url"], select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 7px 9px;
+      border: 1px solid #d0d7e2;
+      border-radius: 7px;
+      font-size: 12.5px;
+      background: #fff;
+      color: #151b26;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 11px;
+      padding: 8px 10px;
+      background: #fff;
+      border: 1px solid #e2e6ee;
+      border-radius: 8px;
+      font-size: 12.5px;
+    }
+    .toggle-row span { color: #151b26; font-weight: 500; }
+    .toggle-row small { display: block; font-size: 11px; color: #64748b; font-weight: 400; }
+    .btn-row { display: flex; gap: 8px; margin-top: 12px; }
+    button {
+      flex: 1;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 7px;
+      background: #151b26;
+      color: #fff;
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #fff;
+      color: #151b26;
+      border: 1px solid #d0d7e2;
+    }
+    #status {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: #556072;
+      min-height: 16px;
+    }
+    #status.ok { color: #0f8b6d; }
+    #status.err { color: #d93848; }
+  </style>
+</head>
+<body>
+  <div class="head">
+    <span class="brand"><span class="brand-mark">R</span>Redline</span>
+    <span id="connPill" class="pill">Checking...</span>
+  </div>
+
+  <label for="serverUrl">Redline Server URL</label>
+  <input id="serverUrl" type="url" placeholder="http://127.0.0.1:8130" />
+
+  <label for="mode">Default Polish Mode</label>
+  <select id="mode">
+    <option value="standard">Standard</option>
+    <option value="academic">Academic</option>
+    <option value="concise">Concise</option>
+    <option value="casual">Casual</option>
+  </select>
+
+  <div class="toggle-row">
+    <div>
+      <span>Auto-check as you type</span>
+      <small>Runs Pass 1 automatically after a short pause</small>
+    </div>
+    <input id="autoCheck" type="checkbox" checked />
+  </div>
+
+  <div class="toggle-row" id="siteRow" style="display:none;">
+    <div>
+      <span>Enabled on this site</span>
+      <small id="siteHost"></small>
+    </div>
+    <input id="siteEnabled" type="checkbox" checked />
+  </div>
+
+  <div class="btn-row">
+    <button id="testBtn" class="secondary">Test server</button>
+    <button id="saveBtn">Save</button>
+  </div>
+  <div id="status"></div>
+  <script src="popup.js"></script>
+</body>
+</html>

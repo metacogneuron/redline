@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Redline Suite — Instant Writing Assistant</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23151b26'/%3E%3Ctext x='16' y='21' text-anchor='middle' fill='white' font-family='Georgia,serif' font-size='18'%3ER%3C/text%3E%3Crect x='8' y='24' width='16' height='3' rx='1.5' fill='%23d93848'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #f5f7fa;
+      --sheet: #ffffff;
+      --surface-muted: #fafbfd;
+      --border: #e2e6ee;
+      --border-strong: #c8d0de;
+      --ink: #151b26;
+      --ink-muted: #556072;
+      --ink-subtle: #8892a4;
+      --correctness: #d93848;
+      --correctness-bg: #fef1f2;
+      --clarity: #1d6fe8;
+      --clarity-bg: #eff6ff;
+      --conciseness: #0f8b6d;
+      --conciseness-bg: #ecfdf5;
+      --tone: #6d4aff;
+      --tone-bg: #f4f1ff;
+      --shadow-sm: 0 1px 2px rgba(21, 27, 38, 0.05);
+      --shadow-md: 0 8px 24px rgba(21, 27, 38, 0.06);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--clarity);
+      outline-offset: 2px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 11px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 28px; height: 28px; border-radius: 7px; background: var(--ink);
+      position: relative; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .brand-mark::after {
+      content: ""; width: 15px; height: 2.5px; background: var(--correctness);
+      border-radius: 2px; position: absolute; bottom: 6px;
+    }
+    .brand-mark::before {
+      content: "R"; color: #fff; font-family: "Newsreader", Georgia, serif;
+      font-weight: 500; font-size: 16px; line-height: 1; margin-top: -3px;
+    }
+    .brand-name {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 21px; font-weight: 500; letter-spacing: -0.02em;
+    }
+
+    .health-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11.5px; font-weight: 600; color: var(--ink-muted);
+      background: var(--surface-muted); border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 999px;
+    }
+    .health-dot { width: 7px; height: 7px; border-radius: 50%; background: #9ca3af; }
+    .health-pill.ready .health-dot { background: #10b981; }
+    .health-pill.ready { color: #065f46; background: #ecfdf5; border-color: #a7f3d0; }
+
+    .mode-bar {
+      display: inline-flex; gap: 4px; background: var(--canvas);
+      border: 1px solid var(--border); padding: 4px; border-radius: 10px;
+    }
+    .mode-btn {
+      border: none; background: transparent; color: var(--ink-muted);
+      font: inherit; font-size: 13px; font-weight: 600;
+      padding: 6px 13px; border-radius: 7px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 7px; transition: all 0.14s ease;
+    }
+    .mode-btn:hover { color: var(--ink); background: rgba(255,255,255,0.65); }
+    .mode-btn.active { background: var(--sheet); color: var(--ink); box-shadow: var(--shadow-sm); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; }
+    .dot.standard { background: var(--clarity); }
+    .dot.academic { background: var(--tone); }
+    .dot.concise { background: var(--conciseness); }
+    .dot.casual { background: #e07a18; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      border: 1px solid var(--border); background: var(--sheet); color: var(--ink);
+      font: inherit; font-size: 13px; font-weight: 600;
+      padding: 7px 13px; border-radius: 8px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 7px; transition: all 0.14s ease;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--border-strong); background: var(--surface-muted); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--ink); color: #fff; border-color: var(--ink);
+    }
+    .btn-primary:hover:not(:disabled) { background: #222b3b; border-color: #222b3b; }
+    .btn-accent {
+      background: var(--clarity-bg); color: var(--clarity); border-color: #bfdbfe;
+    }
+    .btn-accent:hover:not(:disabled) { background: #dbeafe; }
+
+    .live-toggle {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12px;
+      font-weight: 600; color: var(--ink-muted); cursor: pointer; user-select: none;
+      padding: 0 6px;
+    }
+
+    main {
+      flex: 1;
+      max-width: 1340px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 24px 32px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.95fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; padding: 14px; }
+    }
+
+    .editor-card {
+      background: var(--sheet);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 620px;
+    }
+
+    .editor-toolbar {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-left, .toolbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tab-group {
+      display: inline-flex; background: var(--canvas); border: 1px solid var(--border);
+      padding: 2px; border-radius: 7px;
+    }
+    .tab-btn {
+      border: none; background: transparent; color: var(--ink-muted);
+      font: inherit; font-size: 12px; font-weight: 600; padding: 4px 10px;
+      border-radius: 5px; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--sheet); color: var(--ink); box-shadow: var(--shadow-sm); }
+
+    .mini-select, .mini-btn {
+      border: 1px solid var(--border); background: var(--sheet); color: var(--ink-muted);
+      font: inherit; font-size: 12px; font-weight: 600; padding: 5px 9px;
+      border-radius: 7px; cursor: pointer;
+    }
+    .mini-btn:hover:not(:disabled) { color: var(--ink); border-color: var(--border-strong); }
+    .mini-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .metric-pill {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11.5px; color: var(--ink-muted);
+      background: var(--sheet); border: 1px solid var(--border);
+      padding: 4px 9px; border-radius: 999px;
+    }
+    .tone-pill {
+      font-size: 11.5px; font-weight: 600; color: var(--tone);
+      background: var(--tone-bg); border: 1px solid #ddd6fe;
+      padding: 4px 10px; border-radius: 999px;
+    }
+
+    .editor-body { position: relative; flex: 1; display: flex; flex-direction: column; }
+
+    .editor-stage {
+      position: relative;
+      flex: 1;
+      min-height: 540px;
+      width: 100%;
+    }
+
+    #backdrop,
+    textarea#draft {
+      width: 100%;
+      min-height: 540px;
+      margin: 0;
+      border: 0;
+      padding: 28px 34px;
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 19px;
+      line-height: 1.72;
+      letter-spacing: normal;
+      word-spacing: normal;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      tab-size: 4;
+      overflow: hidden;
+    }
+
+    #backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      color: transparent;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    textarea#draft {
+      position: relative;
+      z-index: 2;
+      resize: none;
+      color: var(--ink);
+      caret-color: var(--ink);
+      background: transparent;
+      outline: none;
+      display: block;
+    }
+    textarea#draft::placeholder { color: var(--ink-subtle); }
+
+    /* Zero-layout-shift inline annotation underlines (Grammarly / Redline style) */
+    mark.ul {
+      color: transparent;
+      background: transparent;
+      padding: 0;
+      margin: 0;
+      border-radius: 2px;
+      transition: background 0.14s ease;
+    }
+    mark.ul.correctness { box-shadow: inset 0 -2.5px 0 var(--correctness); }
+    mark.ul.clarity     { box-shadow: inset 0 -2.5px 0 var(--clarity); }
+    mark.ul.conciseness { box-shadow: inset 0 -2.5px 0 var(--conciseness); }
+    mark.ul.tone        { box-shadow: inset 0 -2.5px 0 var(--tone); }
+
+    mark.ul.correctness.focused { background: rgba(217, 56, 72, 0.16); }
+    mark.ul.clarity.focused     { background: rgba(29, 111, 232, 0.15); }
+    mark.ul.conciseness.focused { background: rgba(15, 139, 109, 0.15); }
+    mark.ul.tone.focused        { background: rgba(109, 74, 255, 0.16); }
+
+    mark.ul.rw-span { background: rgba(29, 111, 232, 0.08); box-shadow: inset 0 -2.5px 0 var(--clarity); }
+    mark.ul.rw-span.focused { background: rgba(29, 111, 232, 0.20); }
+
+    .card.active-card {
+      box-shadow: 0 0 0 2px var(--clarity), var(--shadow-md);
+    }
+
+    #proofView {
+      display: none; flex: 1; min-height: 540px; padding: 28px 34px;
+      font-family: "Newsreader", Georgia, serif; font-size: 19px; line-height: 1.72;
+      white-space: pre-wrap; word-wrap: break-word; color: var(--ink);
+    }
+
+    .hl {
+      border-radius: 3px; padding: 0 2px; cursor: pointer;
+      transition: background 0.12s ease; border-bottom: 2px solid transparent;
+    }
+    .hl.correctness { background: var(--correctness-bg); border-bottom-color: var(--correctness); }
+    .hl.clarity { background: var(--clarity-bg); border-bottom-color: var(--clarity); }
+    .hl.conciseness { background: var(--conciseness-bg); border-bottom-color: var(--conciseness); }
+    .hl.tone { background: var(--tone-bg); border-bottom-color: var(--tone); }
+    .hl.focused { filter: brightness(0.92); box-shadow: 0 0 0 2px rgba(29, 111, 232, 0.25); }
+
+    .sidebar { display: flex; flex-direction: column; gap: 12px; }
+    .sidebar-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .sidebar-title {
+      font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--ink-muted);
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .count-badge {
+      background: var(--ink); color: #fff; font-size: 11px;
+      padding: 2px 7px; border-radius: 999px; font-family: "JetBrains Mono", monospace;
+    }
+
+    .filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-chip {
+      border: 1px solid var(--border); background: var(--sheet); color: var(--ink-muted);
+      font: inherit; font-size: 11.5px; font-weight: 600;
+      padding: 4px 10px; border-radius: 999px; cursor: pointer;
+    }
+    .filter-chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .cards { display: flex; flex-direction: column; gap: 10px; max-height: 74vh; overflow-y: auto; padding-right: 2px; }
+
+    .empty-card {
+      background: var(--sheet); border: 1px dashed var(--border-strong);
+      border-radius: var(--radius); padding: 22px 18px; text-align: center;
+      color: var(--ink-muted); font-size: 13.5px; line-height: 1.55;
+    }
+
+    .card {
+      background: var(--sheet); border: 1px solid var(--border);
+      border-left: 3.5px solid var(--clarity);
+      border-radius: 10px; padding: 13px 14px; box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .card:hover { box-shadow: var(--shadow-md); }
+    .card.correctness { border-left-color: var(--correctness); }
+    .card.clarity { border-left-color: var(--clarity); }
+    .card.conciseness { border-left-color: var(--conciseness); }
+    .card.tone { border-left-color: var(--tone); }
+    .card.rewrite-card {
+      border-left-color: var(--clarity);
+      background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+    }
+
+    .stage-bar {
+      display: none; flex-direction: column; gap: 6px;
+      background: var(--sheet); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 12px; font-size: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stage-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .stage-left { display: inline-flex; align-items: center; gap: 7px; color: var(--ink-muted); font-weight: 500; }
+    .stage-left strong { color: var(--ink); font-weight: 600; }
+    .stage-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-subtle); flex-shrink: 0; }
+    .stage-dot.done { background: var(--conciseness); }
+    .stage-dot.running {
+      width: 11px; height: 11px; background: transparent;
+      border: 2px solid var(--clarity-bg); border-top-color: var(--clarity);
+      animation: rl-spin 0.75s linear infinite;
+    }
+    .stage-dot.skipped { background: #cbd5e1; }
+    .stage-meta { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--ink-subtle); }
+    .stage-cancel {
+      border: 1px solid var(--border); background: #fff; color: var(--ink-muted);
+      font: inherit; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px; cursor: pointer;
+    }
+    .stage-cancel:hover { color: var(--correctness); border-color: var(--correctness); }
+    @keyframes rl-spin { to { transform: rotate(360deg); } }
+
+    .pending-card {
+      background: #f8fbff; border: 1px solid #cfe0fb; border-left: 3.5px solid var(--clarity);
+      border-radius: 10px; padding: 12px 14px; font-size: 12.5px; color: var(--ink-muted);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .pending-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--ink); font-weight: 600; }
+
+    .card-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 8px;
+    }
+    .card-tag {
+      font-size: 11.5px; font-weight: 700; letter-spacing: 0.02em;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .card-tag.correctness { color: var(--correctness); }
+    .card-tag.clarity { color: var(--clarity); }
+    .card-tag.conciseness { color: var(--conciseness); }
+    .card-tag.tone { color: var(--tone); }
+    .remove-pill {
+      font-size: 11px; font-weight: 600;
+      color: var(--ink-subtle); background: var(--canvas);
+      border: 1px solid var(--border); padding: 1px 7px; border-radius: 5px;
+    }
+
+    .diff-line {
+      font-size: 14px; line-height: 1.5; margin-bottom: 10px;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    }
+    .del-txt {
+      text-decoration: line-through; color: var(--correctness);
+      background: var(--correctness-bg); padding: 1px 6px; border-radius: 4px;
+    }
+    .ins-txt {
+      color: #065f46; background: #ecfdf5; font-weight: 600;
+      padding: 1px 6px; border-radius: 4px;
+    }
+    .rewrite-preview {
+      font-family: "Newsreader", Georgia, serif; font-size: 15.5px; line-height: 1.6;
+      color: var(--ink); background: #ffffff; border: 1px solid #dbeafe;
+      border-radius: 8px; padding: 10px 12px; margin-bottom: 10px;
+    }
+    .rw-del {
+      text-decoration: line-through; color: var(--correctness);
+      background: var(--correctness-bg); padding: 0 3px; border-radius: 3px;
+    }
+    .rw-ins {
+      color: var(--clarity); background: var(--clarity-bg); font-weight: 600;
+      padding: 0 3px; border-radius: 3px;
+    }
+    .quality-box {
+      background: var(--sheet); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px 14px; box-shadow: var(--shadow-sm);
+    }
+    .quality-top {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12.5px; font-weight: 700; margin-bottom: 7px;
+    }
+    .quality-num { font-family: "JetBrains Mono", monospace; font-size: 14px; color: var(--conciseness); }
+    .quality-track {
+      height: 6px; border-radius: 999px; background: var(--border); overflow: hidden;
+    }
+    .quality-fill {
+      height: 100%; border-radius: 999px; background: var(--conciseness);
+      transition: width 0.25s ease;
+    }
+
+    .alt-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .alt-chip {
+      border: 1px solid #bfdbfe; background: var(--clarity-bg); color: var(--clarity);
+      font: inherit; font-size: 12px; font-weight: 600;
+      padding: 3px 9px; border-radius: 999px; cursor: pointer;
+    }
+    .alt-chip:hover { background: #dbeafe; }
+
+    .card-actions { display: flex; align-items: center; gap: 8px; }
+    .btn-accept {
+      border: none; background: var(--ink); color: #fff;
+      font: inherit; font-size: 12px; font-weight: 600;
+      padding: 6px 12px; border-radius: 7px; cursor: pointer;
+    }
+    .btn-accept:hover { background: #263143; }
+    .btn-dismiss {
+      border: 1px solid var(--border); background: transparent; color: var(--ink-muted);
+      font: inherit; font-size: 12px; font-weight: 600;
+      padding: 5px 10px; border-radius: 7px; cursor: pointer;
+    }
+    .btn-dismiss:hover { color: var(--ink); border-color: var(--border-strong); }
+
+    .status-foot {
+      font-family: "JetBrains Mono", monospace; font-size: 11.5px;
+      color: var(--ink-subtle); padding: 4px 2px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--sheet);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+    .footer-links { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    footer a { color: var(--ink-muted); text-decoration: none; font-weight: 600; }
+    footer a:hover { color: var(--ink); }
+    .support-link {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink);
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .support-link:hover { border-color: var(--border-strong); background: var(--surface-muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <span class="brand-name">Redline</span>
+      <span id="healthPill" class="health-pill"><span class="health-dot"></span><span id="healthText">Connecting</span></span>
+    </div>
+
+    <div class="mode-bar" role="tablist" aria-label="Polish mode">
+      <button class="mode-btn active" data-mode="standard"><span class="dot standard"></span>Standard</button>
+      <button class="mode-btn" data-mode="academic"><span class="dot academic"></span>Academic</button>
+      <button class="mode-btn" data-mode="concise"><span class="dot concise"></span>Concise</button>
+      <button class="mode-btn" data-mode="casual"><span class="dot casual"></span>Casual</button>
+    </div>
+
+    <div class="header-actions">
+      <label class="live-toggle" title="Check automatically as you type">
+        <input type="checkbox" id="liveCheckToggle" checked />
+        Auto-check
+      </label>
+      <button id="rewriteAllBtn" class="btn btn-accent" title="Check full draft for clarity and sentence flow">Deep clarity</button>
+      <button id="copyBtn" class="btn">Copy</button>
+      <button id="checkBtn" class="btn btn-primary">Check text</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="editor-card">
+      <div class="editor-toolbar">
+        <div class="toolbar-left">
+          <div class="tab-group">
+            <button id="tabWrite" class="tab-btn active">Write</button>
+            <button id="tabProof" class="tab-btn">Proof view</button>
+          </div>
+          <select id="sampleSelect" class="mini-select" aria-label="Load sample">
+            <option value="">Load sample...</option>
+            <option value="standard">Draft with grammar + weak words</option>
+            <option value="academic">Informal research paragraph</option>
+            <option value="concise">Wordy incident update</option>
+            <option value="casual">Stiff corporate email</option>
+            <option value="clean">Clean academic prose</option>
+          </select>
+          <button id="undoBtn" class="mini-btn" disabled>Undo</button>
+          <button id="clearBtn" class="mini-btn">Clear</button>
+        </div>
+        <div class="toolbar-right">
+          <span id="wordCount" class="metric-pill">0 words</span>
+          <span id="tonePill" class="tone-pill" style="display:none;"></span>
+        </div>
+      </div>
+
+      <div class="editor-body">
+        <div id="editorStage" class="editor-stage">
+          <div id="backdrop" aria-hidden="true"></div>
+          <textarea id="draft" spellcheck="false" placeholder="Start writing or paste a paragraph. Grammar and spelling are always active; choose a mode above to polish flow, academic tone, conciseness, or casual style."></textarea>
+        </div>
+        <div id="proofView"></div>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div id="qualityBox" class="quality-box" style="display:none;">
+        <div class="quality-top">
+          <span>Writing quality</span>
+          <span id="qualityNum" class="quality-num">100</span>
+        </div>
+        <div class="quality-track"><div id="qualityFill" class="quality-fill" style="width:100%"></div></div>
+      </div>
+
+      <div id="stageBar" class="stage-bar">
+        <div class="stage-row">
+          <span class="stage-left"><span id="s1Dot" class="stage-dot"></span><strong>Grammar &amp; style</strong> <span id="s1Text">Ready</span></span>
+          <span id="s1Meta" class="stage-meta"></span>
+        </div>
+        <div class="stage-row">
+          <span class="stage-left"><span id="s2Dot" class="stage-dot"></span><strong>Clarity &amp; flow</strong> <span id="s2Text">Ready</span></span>
+          <span>
+            <span id="s2Meta" class="stage-meta"></span>
+            <button id="cancelStage2Btn" class="stage-cancel" style="display:none;">Stop</button>
+          </span>
+        </div>
+      </div>
+
+      <div class="sidebar-header">
+        <div class="sidebar-title">
+          Suggestions <span id="countBadge" class="count-badge">0</span>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button id="resetIgnoredBtn" class="mini-btn" style="display:none;">Reset ignored</button>
+          <button id="acceptAllBtn" class="mini-btn" style="display:none;">Accept all</button>
+        </div>
+      </div>
+
+      <div class="filter-row" id="filterRow">
+        <button class="filter-chip active" data-filter="all">All</button>
+        <button class="filter-chip" data-filter="correctness">Grammar</button>
+        <button class="filter-chip" data-filter="clarity">Clarity</button>
+        <button class="filter-chip" data-filter="conciseness">Conciseness</button>
+        <button class="filter-chip" data-filter="tone">Delivery</button>
+      </div>
+
+      <div id="cards" class="cards">
+        <div class="empty-card">
+          Grammar and spelling are checked automatically in every mode.<br/>
+          Paste text or load a sample to begin.
+        </div>
+      </div>
+
+      <div id="statusFoot" class="status-foot">Ready</div>
+    </aside>
+  </main>
+
+  <footer>
+    <span>Redline · Local writing assistant</span>
+    <div class="footer-links">
+      <a href="https://github.com/metacogneuron/redline" target="_blank" rel="noopener">GitHub</a>
+      <a id="supportLink" class="support-link" href="#" target="_blank" rel="noopener">Support Redline</a>
+    </div>
+  </footer>
+
+  <script>
+    const SAMPLES = {
+      standard: "Yesterday we discuss the new feature with the client and they was happy with the demo. She is a very good writer who always makes really nice articles for the company blog. The server crashed at midnight. It was caused by a memory leak.",
+      academic: "A lot of researchers have tried to fix this issue, but their methods don't work well on big datasets. We threw away samples that had broken formatting and kept only the clean ones. In this paper, we look at a simpler way to get better results.",
+      concise: "Due to the fact that the server experienced an unexpected crash at midnight, we were unable to complete the scheduled backup on time. At this point in time, the engineering team is currently in the process of investigating the past history of the incident.",
+      casual: "Please be advised that your request has been received and is currently undergoing review by the relevant department. I regret to inform you that I will be unable to attend tomorrow's luncheon due to a prior engagement. We shall notify you upon completion.",
+      clean: "Prior studies demonstrate that precision-weighted metrics correlate more strongly with human judgment than unweighted F1 scores. Clear writing respects the reader's time."
+    };
+
+    const state = {
+      mode: "standard",
+      filter: "all",
+      view: "write",
+      suggestions: [],
+      rewriteCards: [],
+      undoStack: [],
+      ignoredKeys: new Set(),
+      debounceTimer: null,
+      checking: false,
+      stage2Running: false,
+      stage2Total: 0,
+      stage2Index: 0,
+      stage2Reason: "",
+      lastCheckedText: "",
+      hasRewriteEngine: false,
+      focusedId: null,
+      checkSeq: 0,
+      checkAbort: null,
+      rewriteAbort: null,
+      clarityQueue: [],
+      clarityCache: new Map(),
+    };
+
+    function sugKey(s) {
+      return `${s.orig_text}|||${s.replacement}|||${s.label}`;
+    }
+
+    const editorStageEl = document.getElementById("editorStage");
+    const backdropEl = document.getElementById("backdrop");
+    const draftEl = document.getElementById("draft");
+    const proofEl = document.getElementById("proofView");
+    const cardsEl = document.getElementById("cards");
+    const countBadge = document.getElementById("countBadge");
+    const acceptAllBtn = document.getElementById("acceptAllBtn");
+    const resetIgnoredBtn = document.getElementById("resetIgnoredBtn");
+    const statusFoot = document.getElementById("statusFoot");
+    const wordCountEl = document.getElementById("wordCount");
+    const tonePill = document.getElementById("tonePill");
+    const undoBtn = document.getElementById("undoBtn");
+    const checkBtn = document.getElementById("checkBtn");
+    const rewriteAllBtn = document.getElementById("rewriteAllBtn");
+    const stageBarEl = document.getElementById("stageBar");
+    const s1Dot = document.getElementById("s1Dot");
+    const s1Text = document.getElementById("s1Text");
+    const s1Meta = document.getElementById("s1Meta");
+    const s2Dot = document.getElementById("s2Dot");
+    const s2Text = document.getElementById("s2Text");
+    const s2Meta = document.getElementById("s2Meta");
+    const cancelStage2Btn = document.getElementById("cancelStage2Btn");
+
+    function setStageUI(s1State, s1Msg, s1Time, s2State, s2Msg, s2Time) {
+      stageBarEl.style.display = "flex";
+      s1Dot.className = `stage-dot ${s1State}`;
+      s1Text.textContent = s1Msg;
+      s1Meta.textContent = s1Time || "";
+      s2Dot.className = `stage-dot ${s2State}`;
+      s2Text.textContent = s2Msg;
+      s2Meta.textContent = s2Time || "";
+      cancelStage2Btn.style.display = s2State === "running" ? "inline-block" : "none";
+    }
+
+    function updateWordCount() {
+      const words = draftEl.value.trim() ? draftEl.value.trim().split(/\s+/).length : 0;
+      wordCountEl.textContent = `${words} word${words === 1 ? "" : "s"}`;
+      syncEditorHeight();
+    }
+
+    function pushUndo(text) {
+      state.undoStack.push(text);
+      if (state.undoStack.length > 30) state.undoStack.shift();
+      undoBtn.disabled = false;
+    }
+
+    async function fetchHealth() {
+      try {
+        const r = await fetch("/api/health");
+        const data = await r.json();
+        const pill = document.getElementById("healthPill");
+        const txt = document.getElementById("healthText");
+        const engines = data.engines || {};
+        state.hasRewriteEngine = !!engines.engine5b_rewriter;
+        rewriteAllBtn.style.display = state.hasRewriteEngine ? "inline-flex" : "none";
+        pill.classList.add("ready");
+        txt.textContent = "Ready";
+        if (data.donate_url) {
+          const sl = document.getElementById("supportLink");
+          sl.href = data.donate_url;
+          sl.style.display = "inline-flex";
+        }
+      } catch {
+        document.getElementById("healthText").textContent = "Offline";
+      }
+    }
+
+    function setView(v) {
+      state.view = v;
+      document.getElementById("tabWrite").classList.toggle("active", v === "write");
+      document.getElementById("tabProof").classList.toggle("active", v === "proof");
+      editorStageEl.style.display = v === "write" ? "block" : "none";
+      proofEl.style.display = v === "proof" ? "block" : "none";
+      if (v === "proof") renderProofView();
+      else { syncEditorHeight(); renderBackdrop(); }
+    }
+
+    function syncEditorHeight() {
+      draftEl.style.height = "auto";
+      const h = Math.max(540, draftEl.scrollHeight);
+      draftEl.style.height = h + "px";
+      backdropEl.style.height = h + "px";
+    }
+
+    function renderBackdrop() {
+      const text = draftEl.value;
+      // Only draw underlines when text matches the last checked snapshot (prevents drift mid-typing)
+      if (!text || text !== state.lastCheckedText) {
+        backdropEl.textContent = text + (text.endsWith("\n") ? " " : "");
+        return;
+      }
+
+      const visibleSugs = state.suggestions.filter(s => state.filter === "all" || s.ui_group === state.filter);
+      const visibleRws = (state.filter === "all" || state.filter === "clarity") ? state.rewriteCards : [];
+
+      // If hovering a specific rewrite card, highlight that entire sentence span
+      const focusedRw = visibleRws.find(rw => rw.id === state.focusedId);
+      if (focusedRw) {
+        const html =
+          escapeHtml(text.slice(0, focusedRw.char_start)) +
+          `<mark class="ul rw-span focused">${escapeHtml(text.slice(focusedRw.char_start, focusedRw.char_end))}</mark>` +
+          escapeHtml(text.slice(focusedRw.char_end)) +
+          (text.endsWith("\n") ? " " : "");
+        backdropEl.innerHTML = html;
+        return;
+      }
+
+      const sorted = [...visibleSugs].sort((a, b) => a.char_start - b.char_start);
+      let html = "";
+      let cursor = 0;
+      for (const s of sorted) {
+        let cs = s.char_start;
+        let ce = s.char_end;
+        // For zero-width insertions (e.g. missing comma), underline the preceding word so it's visible
+        if (cs === ce && cs > 0) {
+          let wStart = cs;
+          while (wStart > 0 && !/\s/.test(text[wStart - 1])) wStart--;
+          cs = wStart;
+        }
+        if (cs < cursor || ce <= cs) continue;
+        html += escapeHtml(text.slice(cursor, cs));
+        const focusCls = state.focusedId === s.id ? " focused" : "";
+        html += `<mark class="ul ${s.ui_group}${focusCls}" data-id="${s.id}">${escapeHtml(text.slice(cs, ce))}</mark>`;
+        cursor = ce;
+      }
+      html += escapeHtml(text.slice(cursor)) + (text.endsWith("\n") ? " " : "");
+      backdropEl.innerHTML = html;
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function renderProofView() {
+      const text = draftEl.value;
+      if (!state.suggestions.length) {
+        proofEl.textContent = text;
+        return;
+      }
+      const sorted = [...state.suggestions].sort((a, b) => a.char_start - b.char_start);
+      let html = "";
+      let cursor = 0;
+      for (const s of sorted) {
+        if (s.char_start < cursor) continue;
+        html += escapeHtml(text.slice(cursor, s.char_start));
+        const spanTxt = text.slice(s.char_start, s.char_end) || "␣";
+        html += `<span class="hl ${s.ui_group}" data-id="${s.id}" title="${escapeHtml(s.label)}: ${escapeHtml(s.replacement || '(remove)')}">${escapeHtml(spanTxt)}</span>`;
+        cursor = Math.max(cursor, s.char_end);
+      }
+      html += escapeHtml(text.slice(cursor));
+      proofEl.innerHTML = html;
+    }
+
+    function wordDiffHtml(orig, rewritten) {
+      const a = orig.split(/\s+/).filter(Boolean);
+      const b = rewritten.split(/\s+/).filter(Boolean);
+      const m = a.length, n = b.length;
+      if (m * n > 20000) return escapeHtml(rewritten);
+      const dp = Array.from({ length: m + 1 }, () => new Int32Array(n + 1));
+      for (let i = m - 1; i >= 0; i--) {
+        for (let j = n - 1; j >= 0; j--) {
+          dp[i][j] = a[i] === b[j] ? 1 + dp[i + 1][j + 1] : Math.max(dp[i + 1][j], dp[i][j + 1]);
+        }
+      }
+      let i = 0, j = 0;
+      const parts = [];
+      while (i < m && j < n) {
+        if (a[i] === b[j]) { parts.push(escapeHtml(a[i])); i++; j++; }
+        else if (dp[i + 1][j] >= dp[i][j + 1]) { parts.push(`<span class="rw-del">${escapeHtml(a[i])}</span>`); i++; }
+        else { parts.push(`<span class="rw-ins">${escapeHtml(b[j])}</span>`); j++; }
+      }
+      while (i < m) { parts.push(`<span class="rw-del">${escapeHtml(a[i++])}</span>`); }
+      while (j < n) { parts.push(`<span class="rw-ins">${escapeHtml(b[j++])}</span>`); }
+      return parts.join(" ");
+    }
+
+    function updateFilterCounts() {
+      const counts = { all: state.suggestions.length + state.rewriteCards.length, correctness: 0, clarity: state.rewriteCards.length, conciseness: 0, tone: 0 };
+      for (const s of state.suggestions) {
+        if (counts[s.ui_group] !== undefined) counts[s.ui_group]++;
+      }
+      const labels = { all: "All", correctness: "Grammar", clarity: "Clarity", conciseness: "Conciseness", tone: "Delivery" };
+      document.querySelectorAll(".filter-chip").forEach(chip => {
+        const k = chip.dataset.filter;
+        const c = counts[k] || 0;
+        chip.textContent = c > 0 ? `${labels[k]} ${c}` : labels[k];
+      });
+    }
+
+    function renderCards() {
+      updateFilterCounts();
+      const visible = state.suggestions.filter(s => state.filter === "all" || s.ui_group === state.filter);
+      const visibleRewrites = (state.filter === "all" || state.filter === "clarity") ? state.rewriteCards : [];
+      const total = visible.length + visibleRewrites.length;
+      countBadge.textContent = String(state.suggestions.length + state.rewriteCards.length);
+      acceptAllBtn.style.display = state.suggestions.length > 0 ? "inline-flex" : "none";
+      resetIgnoredBtn.style.display = state.ignoredKeys.size > 0 ? "inline-flex" : "none";
+      if (state.ignoredKeys.size > 0) resetIgnoredBtn.textContent = `Reset ignored (${state.ignoredKeys.size})`;
+
+      const pendingHtml = state.stage2Running
+        ? `<div class="pending-card">
+            <div class="pending-card-top">
+              <span>Reviewing clarity and flow...</span>
+              <span class="stage-dot running"></span>
+            </div>
+            <div>Checking section ${state.stage2Index} of ${state.stage2Total}</div>
+          </div>`
+        : "";
+
+      if (total === 0) {
+        if (!draftEl.value.trim()) {
+          cardsEl.innerHTML = `<div class="empty-card">Grammar and spelling are checked automatically in every mode.<br/>Paste text or load a sample to begin.</div>`;
+        } else if (state.checking) {
+          cardsEl.innerHTML = `<div class="empty-card">Checking your draft...</div>`;
+        } else if (state.stage2Running) {
+          cardsEl.innerHTML = pendingHtml;
+        } else if (state.filter !== "all" && (state.suggestions.length + state.rewriteCards.length) > 0) {
+          cardsEl.innerHTML = `<div class="empty-card">No <strong>${state.filter}</strong> items. Click <strong>All</strong> to view other suggestions.</div>`;
+        } else {
+          cardsEl.innerHTML = `<div class="empty-card">Your text looks clean.</div>`;
+        }
+        return;
+      }
+
+      let html = pendingHtml;
+      for (const s of visible) {
+        const isLongRephrase = s.orig_text && s.orig_text.length > 48 && s.replacement;
+        const bodyHtml = isLongRephrase
+          ? `<div class="rewrite-preview">${wordDiffHtml(s.orig_text, s.replacement)}</div>`
+          : (() => {
+              const delPart = s.orig_text ? `<span class="del-txt">${escapeHtml(s.orig_text)}</span>` : "";
+              const arrow = s.orig_text && s.replacement ? "<span>&rarr;</span>" : "";
+              const insPart = s.replacement
+                ? `<span class="ins-txt">${escapeHtml(s.replacement)}</span>`
+                : `<span class="remove-pill">remove</span>`;
+              return `<div class="diff-line">${delPart}${arrow}${insPart}</div>`;
+            })();
+        let altsHtml = "";
+        if (s.alternatives && s.alternatives.length) {
+          altsHtml = `<div class="alt-row">${s.alternatives.map(a => `<button class="alt-chip" data-id="${s.id}" data-alt="${escapeHtml(a)}">${escapeHtml(a)}</button>`).join("")}</div>`;
+        }
+        html += `
+          <div class="card ${s.ui_group}" data-id="${s.id}">
+            <div class="card-top">
+              <span class="card-tag ${s.ui_group}">${escapeHtml(s.label)}</span>
+            </div>
+            ${bodyHtml}
+            ${altsHtml}
+            <div class="card-actions">
+              <button class="btn-accept" data-action="accept" data-id="${s.id}">Apply</button>
+              <button class="btn-dismiss" data-action="dismiss" data-id="${s.id}">Ignore</button>
+            </div>
+          </div>`;
+      }
+
+      for (const rw of visibleRewrites) {
+        html += `
+          <div class="card rewrite-card" data-rw-id="${rw.id}">
+            <div class="card-top">
+              <span class="card-tag clarity">Rephrase sentence</span>
+            </div>
+            <div class="rewrite-preview">${wordDiffHtml(rw.orig, rw.rewritten)}</div>
+            <div class="card-actions">
+              <button class="btn-accept" data-action="accept-rw" data-rw-id="${rw.id}">Apply</button>
+              <button class="btn-dismiss" data-action="dismiss-rw" data-rw-id="${rw.id}">Ignore</button>
+            </div>
+          </div>`;
+      }
+
+      cardsEl.innerHTML = html;
+    }
+
+    function spliceSuggestion(text, s, repl) {
+      let start = s.char_start;
+      let end = s.char_end;
+      if (start < 0 || end > text.length || start > end) return null;
+      // Refuse to splice if underlying text drifted from expected span
+      if (s.orig_text && text.slice(start, end) !== s.orig_text) return null;
+
+      let insertStr = repl;
+      if (start === end) {
+        if (insertStr && /^[,.;:!?]+$/.test(insertStr)) {
+          while (start > 0 && text[start - 1] === " ") start--;
+          end = start;
+        } else if (insertStr) {
+          if (start > 0 && !/[\s(\["'“‘-]/.test(text[start - 1])) {
+            insertStr = " " + insertStr;
+          }
+          if (end < text.length && !/[\s,.;:!?)}\]"'”’-]/.test(text[end])) {
+            insertStr = insertStr + " ";
+          }
+        }
+      } else if (insertStr === "") {
+        const startsUpper = s.orig_text && /^[A-Z]/.test(s.orig_text);
+        const endsWithSpace = s.orig_text && /\s$/.test(s.orig_text);
+        if (!endsWithSpace && end < text.length && text[end] === " " && (start === 0 || /[\s(\["']/.test(text[start - 1]))) {
+          end++;
+        } else if (!endsWithSpace && start > 0 && text[start - 1] === " ") {
+          start--;
+        }
+        if (startsUpper && (start === 0 || /[.!?]\s+$/.test(text.slice(0, start))) && end < text.length && /[a-z]/.test(text[end])) {
+          insertStr = text[end].toUpperCase();
+          end++;
+        }
+      }
+
+      const updated = text.slice(0, start) + insertStr + text.slice(end);
+      const delta = insertStr.length - (end - start);
+      return { updated, start, end, delta };
+    }
+
+    function applySingleSuggestion(id, overrideReplacement = null) {
+      const idx = state.suggestions.findIndex(s => s.id === id);
+      if (idx === -1) return;
+      const s = state.suggestions[idx];
+      const repl = overrideReplacement !== null ? overrideReplacement : s.replacement;
+      const text = draftEl.value;
+      const res = spliceSuggestion(text, s, repl);
+      if (!res) {
+        runCheck();
+        return;
+      }
+
+      pushUndo(text);
+      draftEl.value = res.updated;
+      state.lastCheckedText = res.updated;
+      state.focusedId = null;
+
+      // Shift remaining suggestions, rewrite cards, and any active Clarity queue offsets in place
+      // without wiping cards or restarting Clarity & flow.
+      state.suggestions = state.suggestions
+        .filter(other => other.id !== id && !(other.char_start < res.end && res.start < other.char_end))
+        .map(other => {
+          if (other.char_start >= res.end) {
+            return { ...other, char_start: other.char_start + res.delta, char_end: other.char_end + res.delta };
+          }
+          return other;
+        });
+
+      state.rewriteCards = state.rewriteCards
+        .filter(rw => !(rw.char_start < res.end && res.start < rw.char_end))
+        .map(rw => {
+          if (rw.char_start >= res.end) {
+            return { ...rw, char_start: rw.char_start + res.delta, char_end: rw.char_end + res.delta };
+          }
+          return rw;
+        });
+
+      for (const qItem of state.clarityQueue) {
+        if (qItem.char_start < res.end && res.start < qItem.char_end) {
+          qItem.stale = true;
+        } else if (qItem.char_start >= res.end) {
+          qItem.char_start += res.delta;
+          qItem.char_end += res.delta;
+        }
+      }
+
+      updateWordCount();
+      renderCards();
+      renderBackdrop();
+      if (state.view === "proof") renderProofView();
+    }
+
+    function applyAllSuggestions() {
+      if (!state.suggestions.length) return;
+      let text = draftEl.value;
+      pushUndo(text);
+      const sorted = [...state.suggestions].sort((a, b) => b.char_start - a.char_start);
+      for (const s of sorted) {
+        const res = spliceSuggestion(text, s, s.replacement);
+        if (res) text = res.updated;
+      }
+      draftEl.value = text.replace(/ {2,}/g, " ");
+      state.suggestions = [];
+      state.rewriteCards = [];
+      state.lastCheckedText = draftEl.value;
+      state.focusedId = null;
+      updateWordCount();
+      renderCards();
+      renderBackdrop();
+      if (state.view === "proof") renderProofView();
+      runCheck();
+    }
+
+    function mergeGranularEdits(rawEdits, baseOffset) {
+      let added = 0;
+      for (let j = 0; j < rawEdits.length; j++) {
+        const ed = rawEdits[j];
+        const shifted = {
+          ...ed,
+          id: `${ed.id || "rw"}_${baseOffset}_${j}`,
+          char_start: baseOffset + ed.char_start,
+          char_end: baseOffset + ed.char_end,
+        };
+        if (state.ignoredKeys.has(sugKey(shifted))) continue;
+        const overlapsExisting = state.suggestions.some(
+          ex => shifted.char_start < ex.char_end && ex.char_start < shifted.char_end
+        );
+        if (overlapsExisting) continue;
+        state.suggestions.push(shifted);
+        added++;
+      }
+      if (added > 0) {
+        state.suggestions.sort((a, b) => a.char_start - b.char_start || a.char_end - b.char_end);
+      }
+      return added;
+    }
+
+    async function fetchFlaggedRewrites(flagged, seq, maxSentences = 12) {
+      if (!state.hasRewriteEngine || !flagged || !flagged.length) {
+        state.stage2Running = false;
+        state.clarityQueue = [];
+        setStageUI("done", "Done", "", "done", "Done", "");
+        statusFoot.textContent = "Review complete";
+        return;
+      }
+      if (state.rewriteAbort) {
+        state.rewriteAbort.abort();
+        state.rewriteAbort = null;
+      }
+      const controller = new AbortController();
+      state.rewriteAbort = controller;
+
+      const queue = flagged.slice(0, maxSentences).map(f => ({ ...f, stale: false }));
+      state.clarityQueue = queue;
+      let addedTotal = 0;
+
+      // Apply cached clarity results synchronously for unchanged sentences (0 ms)
+      const pending = [];
+      for (const f of queue) {
+        const cKey = `${state.mode}|||${f.text}`;
+        if (state.clarityCache.has(cKey)) {
+          const cached = state.clarityCache.get(cKey);
+          if (cached.length > 0 && draftEl.value.slice(f.char_start, f.char_end) === f.text) {
+            addedTotal += mergeGranularEdits(cached, f.char_start);
+          }
+        } else {
+          pending.push(f);
+        }
+      }
+      if (addedTotal > 0) {
+        renderCards();
+        renderBackdrop();
+        if (state.view === "proof") renderProofView();
+      }
+
+      if (pending.length === 0) {
+        state.stage2Running = false;
+        state.clarityQueue = [];
+        setStageUI(
+          "done",
+          "Done",
+          "",
+          "done",
+          addedTotal > 0 ? `${addedTotal} suggestion${addedTotal === 1 ? "" : "s"}` : "Done",
+          ""
+        );
+        statusFoot.textContent = "Review complete";
+        renderCards();
+        return;
+      }
+
+      state.stage2Running = true;
+      state.stage2Total = pending.length;
+
+      for (let i = 0; i < pending.length; i++) {
+        if (seq !== state.checkSeq) return;
+        const f = pending[i];
+        if (f.stale || draftEl.value.slice(f.char_start, f.char_end) !== f.text) continue;
+        state.stage2Index = i + 1;
+        setStageUI("done", "Done", "", "running", `Reviewing ${i + 1} of ${pending.length}...`, "");
+        statusFoot.textContent = `Reviewing clarity (${i + 1} of ${pending.length})...`;
+        renderCards();
+
+        try {
+          const r = await fetch("/api/rewrite", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: f.text, mode: state.mode }),
+            signal: controller.signal,
+          });
+          if (!r.ok) continue;
+          const d = await r.json();
+          if (seq !== state.checkSeq) return;
+
+          let sentenceEdits = [];
+          if (d.changed && Array.isArray(d.edits) && d.edits.length > 0) {
+            sentenceEdits = d.edits;
+          } else if (d.changed && d.rewritten && d.rewritten !== f.text) {
+            sentenceEdits = [{
+              id: `rw_${i}_${f.char_start}`,
+              char_start: 0,
+              char_end: f.text.length,
+              orig_text: f.text,
+              replacement: d.rewritten,
+              label: "Rephrase sentence",
+              ui_group: "clarity",
+              engine: "engine5_rewriter",
+            }];
+          }
+
+          const cKey = `${state.mode}|||${f.text}`;
+          if (state.clarityCache.size > 300) {
+            state.clarityCache.delete(state.clarityCache.keys().next().value);
+          }
+          state.clarityCache.set(cKey, sentenceEdits);
+
+          // Merge only if this specific sentence is still untouched at its (possibly shifted) offset
+          if (!f.stale && sentenceEdits.length > 0 && draftEl.value.slice(f.char_start, f.char_end) === f.text) {
+            const added = mergeGranularEdits(sentenceEdits, f.char_start);
+            if (added > 0) {
+              addedTotal += added;
+              renderCards();
+              renderBackdrop();
+              if (state.view === "proof") renderProofView();
+            }
+          }
+        } catch (err) {
+          if (err && err.name === "AbortError") {
+            if (seq === state.checkSeq) {
+              state.stage2Running = false;
+              state.clarityQueue = [];
+              setStageUI("done", "Done", "", "skipped", "Stopped", "");
+              statusFoot.textContent = "Clarity review stopped";
+              renderCards();
+            }
+            return;
+          }
+        }
+      }
+
+      if (seq !== state.checkSeq) return;
+      state.stage2Running = false;
+      state.clarityQueue = [];
+      state.rewriteAbort = null;
+      setStageUI(
+        "done",
+        "Done",
+        "",
+        "done",
+        addedTotal > 0 ? `${addedTotal} suggestion${addedTotal === 1 ? "" : "s"}` : "Done",
+        ""
+      );
+      statusFoot.textContent = "Review complete";
+      renderCards();
+      renderBackdrop();
+    }
+
+    async function runCheck() {
+      const text = draftEl.value;
+      if (state.checkAbort) {
+        state.checkAbort.abort();
+        state.checkAbort = null;
+      }
+      if (state.rewriteAbort) {
+        state.rewriteAbort.abort();
+        state.rewriteAbort = null;
+      }
+      state.stage2Running = false;
+      const seq = ++state.checkSeq;
+
+      if (!text.trim()) {
+        state.suggestions = [];
+        state.rewriteCards = [];
+        state.lastCheckedText = "";
+        tonePill.style.display = "none";
+        stageBarEl.style.display = "none";
+        document.getElementById("qualityBox").style.display = "none";
+        renderCards();
+        renderBackdrop();
+        if (state.view === "proof") renderProofView();
+        statusFoot.textContent = "Ready";
+        return;
+      }
+      state.checking = true;
+      checkBtn.disabled = true;
+      setStageUI("running", "Checking...", "", "skipped", "Waiting", "");
+      statusFoot.textContent = "Checking grammar and style...";
+      renderCards();
+      const controller = new AbortController();
+      state.checkAbort = controller;
+
+      try {
+        const r = await fetch("/api/check", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, mode: state.mode }),
+          signal: controller.signal,
+        });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const data = await r.json();
+        if (seq !== state.checkSeq || draftEl.value !== text) return;
+
+        state.suggestions = (data.suggestions || []).filter(s => !state.ignoredKeys.has(sugKey(s)));
+        state.rewriteCards = [];
+        state.lastCheckedText = text;
+
+        if (data.tone_label) {
+          tonePill.style.display = "inline-flex";
+          tonePill.textContent = `Tone: ${data.tone_label}`;
+        }
+        if (typeof data.quality_score === "number") {
+          document.getElementById("qualityBox").style.display = "block";
+          document.getElementById("qualityNum").textContent = String(data.quality_score);
+          document.getElementById("qualityFill").style.width = `${data.quality_score}%`;
+        }
+        state.checking = false;
+
+        const flagged = data.flagged_for_rewrite || [];
+        if (state.hasRewriteEngine && flagged.length > 0) {
+          state.stage2Running = true;
+          state.stage2Total = Math.min(12, flagged.length);
+          state.stage2Index = 1;
+          setStageUI("done", "Done", "", "running", `Reviewing 1 of ${state.stage2Total}...`, "");
+          statusFoot.textContent = `Reviewing clarity (1 of ${state.stage2Total})...`;
+        } else {
+          setStageUI("done", "Done", "", "done", "Done", "");
+          statusFoot.textContent = "Review complete";
+        }
+
+        renderCards();
+        syncEditorHeight();
+        renderBackdrop();
+        if (state.view === "proof") renderProofView();
+
+        if (state.hasRewriteEngine && flagged.length > 0) {
+          fetchFlaggedRewrites(flagged, seq, 12);
+        }
+      } catch (err) {
+        if (err.name === "AbortError") return;
+        if (seq !== state.checkSeq) return;
+        state.checking = false;
+        setStageUI("skipped", "Unavailable", "", "skipped", "Unavailable", "");
+        statusFoot.textContent = "Could not reach Redline server";
+      } finally {
+        if (seq === state.checkSeq) checkBtn.disabled = false;
+      }
+    }
+
+    async function runManualRewrite() {
+      const text = draftEl.value;
+      if (!text.trim() || !state.hasRewriteEngine) return;
+      if (state.rewriteAbort) {
+        state.rewriteAbort.abort();
+        state.rewriteAbort = null;
+      }
+      const seq = ++state.checkSeq;
+      rewriteAllBtn.disabled = true;
+      state.stage2Running = true;
+      state.stage2Index = 1;
+      state.stage2Total = 1;
+      setStageUI("done", "Done", "", "running", "Reviewing full draft...", "");
+      statusFoot.textContent = "Reviewing full draft for clarity...";
+      renderCards();
+
+      try {
+        const r = await fetch("/api/rewrite", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, mode: state.mode }),
+        });
+        const d = await r.json();
+        if (seq !== state.checkSeq || draftEl.value !== text) return;
+        state.lastCheckedText = text;
+        state.stage2Running = false;
+        if (d.changed && Array.isArray(d.edits) && d.edits.length > 0) {
+          const added = mergeGranularEdits(d.edits, 0);
+          setStageUI("done", "Done", "", "done", `${added} suggestion${added === 1 ? "" : "s"}`, "");
+          statusFoot.textContent = added > 0 ? "Clarity suggestions ready" : "No additional clarity changes";
+        } else {
+          setStageUI("done", "Done", "", "done", "Done", "");
+          statusFoot.textContent = "No additional clarity changes";
+        }
+        renderCards();
+        renderBackdrop();
+        if (state.view === "proof") renderProofView();
+      } catch (err) {
+        state.stage2Running = false;
+        setStageUI("done", "Done", "", "skipped", "Unavailable", "");
+        statusFoot.textContent = "Could not complete clarity review";
+      } finally {
+        rewriteAllBtn.disabled = false;
+      }
+    }
+
+    // Event wiring
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.mode = btn.dataset.mode;
+        if (draftEl.value.trim()) runCheck();
+      });
+    });
+
+    document.querySelectorAll(".filter-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        state.filter = chip.dataset.filter;
+        renderCards();
+        renderBackdrop();
+      });
+    });
+
+    draftEl.addEventListener("input", () => {
+      updateWordCount();
+      syncEditorHeight();
+      renderBackdrop();
+      if (document.getElementById("liveCheckToggle").checked) {
+        clearTimeout(state.debounceTimer);
+        state.debounceTimer = setTimeout(runCheck, 650);
+      }
+    });
+
+    // Clicking inside an underlined span highlights its sidebar card
+    draftEl.addEventListener("click", () => {
+      const pos = draftEl.selectionStart;
+      const hit = state.suggestions.find(s => pos >= s.char_start && pos <= s.char_end);
+      state.focusedId = hit ? hit.id : null;
+      renderBackdrop();
+      document.querySelectorAll(".card").forEach(c => {
+        const isHit = hit && c.dataset.id === hit.id;
+        c.classList.toggle("active-card", !!isHit);
+        if (isHit) c.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    });
+
+    // Hovering any suggestion card illuminates its inline underline in the editor
+    cardsEl.addEventListener("mouseover", e => {
+      const card = e.target.closest(".card");
+      const id = card ? (card.dataset.id || card.dataset.rwId || null) : null;
+      if (id !== state.focusedId) {
+        state.focusedId = id;
+        renderBackdrop();
+      }
+    });
+    cardsEl.addEventListener("mouseleave", () => {
+      if (state.focusedId !== null) {
+        state.focusedId = null;
+        renderBackdrop();
+      }
+    });
+
+    draftEl.addEventListener("keydown", e => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        runCheck();
+      }
+    });
+
+    cardsEl.addEventListener("click", e => {
+      const altBtn = e.target.closest(".alt-chip");
+      if (altBtn) {
+        applySingleSuggestion(altBtn.dataset.id, altBtn.dataset.alt);
+        return;
+      }
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const act = btn.dataset.action;
+      if (act === "accept") applySingleSuggestion(btn.dataset.id);
+      else if (act === "dismiss") {
+        const dropped = state.suggestions.find(s => s.id === btn.dataset.id);
+        if (dropped) state.ignoredKeys.add(sugKey(dropped));
+        state.suggestions = state.suggestions.filter(s => s.id !== btn.dataset.id);
+        state.focusedId = null;
+        renderCards();
+        renderBackdrop();
+        if (state.view === "proof") renderProofView();
+      } else if (act === "accept-rw") {
+        const rw = state.rewriteCards.find(x => x.id === btn.dataset.rwId);
+        if (!rw) return;
+        const cur = draftEl.value;
+        let cs = rw.char_start, ce = rw.char_end;
+        if (cur.slice(cs, ce) !== rw.orig) {
+          const found = cur.indexOf(rw.orig);
+          if (found === -1) { runCheck(); return; }
+          cs = found; ce = found + rw.orig.length;
+        }
+        pushUndo(cur);
+        draftEl.value = cur.slice(0, cs) + rw.rewritten + cur.slice(ce);
+        state.rewriteCards = state.rewriteCards.filter(x => x.id !== rw.id);
+        state.suggestions = [];
+        state.lastCheckedText = draftEl.value;
+        state.focusedId = null;
+        updateWordCount();
+        renderCards();
+        renderBackdrop();
+        clearTimeout(state.debounceTimer);
+        state.debounceTimer = setTimeout(runCheck, 400);
+      } else if (act === "dismiss-rw") {
+        state.rewriteCards = state.rewriteCards.filter(x => x.id !== btn.dataset.rwId);
+        state.focusedId = null;
+        renderCards();
+        renderBackdrop();
+      }
+    });
+
+    document.getElementById("tabWrite").addEventListener("click", () => setView("write"));
+    document.getElementById("tabProof").addEventListener("click", () => setView("proof"));
+    checkBtn.addEventListener("click", runCheck);
+    rewriteAllBtn.addEventListener("click", runManualRewrite);
+    acceptAllBtn.addEventListener("click", applyAllSuggestions);
+    cancelStage2Btn.addEventListener("click", () => {
+      if (state.rewriteAbort) {
+        state.rewriteAbort.abort();
+        state.rewriteAbort = null;
+      }
+    });
+    resetIgnoredBtn.addEventListener("click", () => {
+      state.ignoredKeys.clear();
+      runCheck();
+    });
+
+    document.getElementById("sampleSelect").addEventListener("change", e => {
+      const key = e.target.value;
+      if (!key || !SAMPLES[key]) return;
+      pushUndo(draftEl.value);
+      draftEl.value = SAMPLES[key];
+      updateWordCount();
+      if (["standard", "academic", "concise", "casual"].includes(key)) {
+        state.mode = key;
+        document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === key));
+      }
+      e.target.value = "";
+      runCheck();
+    });
+
+    undoBtn.addEventListener("click", () => {
+      if (!state.undoStack.length) return;
+      draftEl.value = state.undoStack.pop();
+      undoBtn.disabled = state.undoStack.length === 0;
+      updateWordCount();
+      runCheck();
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      if (draftEl.value) pushUndo(draftEl.value);
+      draftEl.value = "";
+      updateWordCount();
+      runCheck();
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(draftEl.value);
+        const btn = document.getElementById("copyBtn");
+        btn.textContent = "Copied";
+        setTimeout(() => (btn.textContent = "Copy"), 1200);
+      } catch {}
+    });
+
+    fetchHealth();
+    updateWordCount();
+    syncEditorHeight();
+  </script>
+</body>
+</html>

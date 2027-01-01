@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Redline for Microsoft Word</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --ink: #11161f;
+      --muted: #5a6475;
+      --border: #e2e6ee;
+      --grammar: #d93848;
+      --clarity: #1d6fe8;
+      --concise: #0f8b6d;
+      --tone: #6d4aff;
+      --ok-bg: #ecfdf5;
+      --ok-ink: #065f46;
+      --warn-bg: #fef2f2;
+      --warn-ink: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+    .mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--ink);
+      color: #fff;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+    .mark::after {
+      content: "";
+      position: absolute;
+      left: 5px;
+      right: 5px;
+      bottom: 4px;
+      height: 2px;
+      background: #e13b4a;
+      border-radius: 1px;
+    }
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+    .health-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #eef1f6;
+      color: var(--muted);
+    }
+    .health-pill.ok { background: var(--ok-bg); color: var(--ok-ink); }
+    .health-pill.err { background: var(--warn-bg); color: var(--warn-ink); }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .icon-btn:hover { background: #eef1f6; }
+
+    /* Settings drawer */
+    .settings-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .settings-panel.open { display: block; }
+    .settings-panel label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+    .row { display: flex; gap: 6px; align-items: center; }
+    input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 8px;
+      border: 1px solid #d0d7e2;
+      border-radius: 7px;
+      font-size: 12.5px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .hint { font-size: 11px; color: var(--muted); margin-top: 5px; }
+
+    /* Mode selector */
+    .mode-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: #eaedf3;
+      padding: 3px;
+      border-radius: 9px;
+      margin-bottom: 8px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 4px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Action buttons */
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .btn {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .btn:hover:not(:disabled) { background: #eef1f6; }
+    .btn.primary {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+    .btn.primary:hover:not(:disabled) { background: #262f3f; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 11.5px;
+      border-radius: 6px;
+    }
+
+    /* Pipeline stage bar */
+    .stage-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+    .stage-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      padding: 2px 0;
+    }
+    .stage-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .stage-state { color: var(--muted); font-size: 11px; text-align: right; }
+    .stage-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      flex-shrink: 0;
+    }
+    .stage-dot.done { background: #0f8b6d; }
+    .stage-dot.running {
+      width: 10px;
+      height: 10px;
+      border: 2px solid #cbd5e1;
+      border-top-color: var(--clarity);
+      background: transparent;
+      animation: spin 0.7s linear infinite;
+    }
+    .stage-dot.err { background: var(--grammar); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .cancel-link {
+      border: none;
+      background: transparent;
+      color: var(--grammar);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 2px;
+      margin-left: 6px;
+      text-decoration: underline;
+    }
+
+    /* Quality & tone card */
+    .score-card {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin-bottom: 10px;
+    }
+    .score-card.show { display: block; }
+    .score-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+    .score-label { font-size: 11.5px; font-weight: 700; color: var(--ink); }
+    .score-num { font-size: 14px; font-weight: 800; color: var(--concise); }
+    .bar-track {
+      height: 5px;
+      border-radius: 999px;
+      background: #e5e9f0;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--concise);
+      width: 100%;
+      transition: width 0.2s ease;
+    }
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .tone-pill {
+      background: #f3f0ff;
+      color: #5b3fd6;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    /* Filter row */
+    .filter-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .filter-bar.show { display: flex; }
+    .pills { display: flex; gap: 4px; flex-wrap: wrap; }
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+    .bulk-actions { display: flex; gap: 5px; align-items: center; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--clarity);
+      border-radius: 9px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+    }
+    .card.correctness { border-left-color: var(--grammar); }
+    .card.clarity { border-left-color: var(--clarity); }
+    .card.conciseness { border-left-color: var(--concise); }
+    .card.tone { border-left-color: var(--tone); }
+    .card.pending {
+      border-left-color: var(--clarity);
+      background: #f5f9ff;
+    }
+    .card.clean {
+      border-left-color: var(--concise);
+      text-align: center;
+      color: var(--muted);
+      padding: 14px 10px;
+    }
+    .card.notice {
+      border-left-color: #94a3b8;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+    .lbl { font-size: 11.5px; font-weight: 700; color: var(--ink); }
+    .src-badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: #eef1f6;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .para-tag {
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .diff {
+      font-size: 12.5px;
+      line-height: 1.5;
+      margin-bottom: 7px;
+      word-break: break-word;
+    }
+    .del {
+      text-decoration: line-through;
+      color: var(--grammar);
+      background: #fef1f2;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+    .ins {
+      color: var(--ok-ink);
+      background: var(--ok-bg);
+      font-weight: 600;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+    .alts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 7px;
+    }
+    .alt-chip {
+      border: 1px solid #d0d7e2;
+      background: #f8fafc;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .alt-chip:hover { background: #e8f1fe; border-color: var(--clarity); }
+    .card-btns { display: flex; gap: 5px; flex-wrap: wrap; }
+
+    /* Trace box */
+    .trace-box {
+      display: none;
+      margin-top: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .trace-box.show { display: block; }
+    .trace-box summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--ink);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .trace-grid {
+      margin-top: 6px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 3px 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10.5px;
+    }
+    .det-tag {
+      font-size: 10px;
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <div class="mark">R</div>
+      <span>Redline</span>
+    </div>
+    <div class="top-actions">
+      <span id="healthPill" class="health-pill"><span class="dot"></span>Checking</span>
+      <button id="settingsBtn" class="icon-btn" type="button">Server</button>
+    </div>
+  </div>
+
+  <div id="settingsPanel" class="settings-panel">
+    <label for="serverUrl">Redline server URL</label>
+    <div class="row">
+      <input id="serverUrl" type="text" placeholder="http://127.0.0.1:8130" />
+      <button id="saveServerBtn" class="btn btn-sm primary" type="button">Test</button>
+    </div>
+    <div class="hint">Run the local server on port 8130 or point this URL to your self-hosted Redline instance.</div>
+  </div>
+
+  <div class="mode-bar" id="modeBar">
+    <button class="mode-btn active" data-mode="standard" type="button">Standard</button>
+    <button class="mode-btn" data-mode="academic" type="button">Academic</button>
+    <button class="mode-btn" data-mode="concise" type="button">Concise</button>
+    <button class="mode-btn" data-mode="casual" type="button">Casual</button>
+  </div>
+
+  <div class="action-row">
+    <button id="checkSelBtn" class="btn primary" type="button">Check selection</button>
+    <button id="checkDocBtn" class="btn" type="button">Check document</button>
+  </div>
+
+  <div class="stage-bar">
+    <div class="stage-row">
+      <span class="stage-name"><span id="p1Dot" class="stage-dot"></span>Grammar &amp; style</span>
+      <span id="p1State" class="stage-state">Ready</span>
+    </div>
+    <div class="stage-row">
+      <span class="stage-name"><span id="p2Dot" class="stage-dot"></span>Clarity &amp; flow</span>
+      <span id="p2State" class="stage-state">Ready</span>
+    </div>
+  </div>
+
+  <div id="scoreCard" class="score-card">
+    <div class="score-top">
+      <span class="score-label">Writing quality</span>
+      <span id="scoreNum" class="score-num">100</span>
+    </div>
+    <div class="bar-track"><div id="scoreFill" class="bar-fill"></div></div>
+    <div class="meta-row">
+      <span id="tonePill" class="tone-pill">Tone: Neutral</span>
+      <span id="wordMeta">0 words</span>
+    </div>
+  </div>
+
+  <div id="filterBar" class="filter-bar">
+    <div class="pills" id="catPills">
+      <button class="pill active" data-cat="all" type="button">All</button>
+      <button class="pill" data-cat="correctness" type="button">Grammar</button>
+      <button class="pill" data-cat="clarity" type="button">Clarity</button>
+      <button class="pill" data-cat="conciseness" type="button">Concise</button>
+      <button class="pill" data-cat="tone" type="button">Delivery</button>
+    </div>
+    <div class="bulk-actions">
+      <button id="acceptAllBtn" class="btn btn-sm primary" type="button" style="display:none;">Accept all</button>
+      <button id="resetIgnoredBtn" class="btn btn-sm" type="button" style="display:none;">Reset ignored</button>
+    </div>
+  </div>
+
+  <div id="cards">
+    <div class="card notice">Select text in Microsoft Word and click <strong>Check selection</strong>, or run <strong>Check document</strong>.</div>
+  </div>
+
+  <script>
+    const defaultServer = (() => {
+      const saved = localStorage.getItem("redline_word_server");
+      if (saved) return saved;
+      if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+        return window.location.origin;
+      }
+      return "http://127.0.0.1:8130";
+    })();
+
+    const state = {
+      inWord: false,
+      serverUrl: defaultServer.replace(/\/+$/, ""),
+      mode: localStorage.getItem("redline_word_mode") || "standard",
+      filter: "all",
+      scope: "selection",
+      runSeq: 0,
+      abortCtrl: null,
+      pass2Running: false,
+      pendingFlags: [],
+      suggestions: [],
+      rewrites: [],
+      ignoredKeys: new Set(),
+      lastTimings: null,
+      lastFormality: null,
+      lastWordCount: 0,
+      lastTone: null
+    };
+
+    const el = id => document.getElementById(id);
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function sugKey(s) {
+      return `${s.scopeType}:${s.paraIndex}:${s.orig_text}::${s.replacement}::${s.engine || ""}`;
+    }
+
+    function setStage(pass, status, text, showCancel) {
+      const dot = el(pass === 1 ? "p1Dot" : "p2Dot");
+      const label = el(pass === 1 ? "p1State" : "p2State");
+      dot.className = "stage-dot" + (status ? " " + status : "");
+      if (showCancel) {
+        label.innerHTML = `${esc(text)} <button id="cancelRunBtn" class="cancel-link" type="button">Cancel</button>`;
+        const cbtn = el("cancelRunBtn");
+        if (cbtn) cbtn.addEventListener("click", cancelActiveRun);
+      } else {
+        label.textContent = text;
+      }
+    }
+
+    function cancelActiveRun() {
+      state.runSeq += 1;
+      if (state.abortCtrl) {
+        state.abortCtrl.abort();
+        state.abortCtrl = null;
+      }
+      state.pass2Running = false;
+      state.pendingFlags = [];
+      setStage(2, "", "Cancelled");
+      renderCards();
+    }
+
+    async function checkHealth() {
+      const pill = el("healthPill");
+      pill.className = "health-pill";
+      pill.innerHTML = `<span class="dot"></span>Checking`;
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 5000);
+        const r = await fetch(`${state.serverUrl}/api/health`, { signal: ctrl.signal });
+        clearTimeout(t);
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const d = await r.json();
+        pill.className = "health-pill ok";
+        pill.innerHTML = `<span class="dot"></span>Ready`;
+        return true;
+      } catch (err) {
+        pill.className = "health-pill err";
+        pill.innerHTML = `<span class="dot"></span>Offline`;
+        return false;
+      }
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      localStorage.setItem("redline_word_mode", mode);
+      document.querySelectorAll(".mode-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.mode === mode);
+      });
+    }
+
+    function updateScore() {
+      const activeSugs = visibleSuggestions();
+      const totalIssues = activeSugs.length + state.rewrites.length;
+      const words = Math.max(state.lastWordCount, 1);
+      const score = Math.max(35, Math.min(100, Math.round(100 - (totalIssues / Math.sqrt(words)) * 18)));
+      el("scoreCard").classList.add("show");
+      el("scoreNum").textContent = String(score);
+      el("scoreFill").style.width = `${score}%`;
+      const color = score >= 85 ? "#0f8b6d" : score >= 65 ? "#d97706" : "#d93848";
+      el("scoreNum").style.color = color;
+      el("scoreFill").style.background = color;
+      el("tonePill").textContent = `Tone: ${state.lastTone || "Neutral"}`;
+      el("wordMeta").textContent = `${state.lastWordCount} word${state.lastWordCount === 1 ? "" : "s"}`;
+    }
+
+    function renderTrace() {}
+
+    function visibleSuggestions() {
+      return state.suggestions.filter(s => !state.ignoredKeys.has(sugKey(s)));
+    }
+
+    function wordDiffHtml(a, b) {
+      const aw = a.split(/\s+/);
+      const bw = b.split(/\s+/);
+      const m = aw.length, n = bw.length;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = m - 1; i >= 0; i--) {
+        for (let j = n - 1; j >= 0; j--) {
+          dp[i][j] = aw[i] === bw[j] ? 1 + dp[i + 1][j + 1] : Math.max(dp[i + 1][j], dp[i][j + 1]);
+        }
+      }
+      const out = [];
+      let i = 0, j = 0;
+      while (i < m && j < n) {
+        if (aw[i] === bw[j]) {
+          out.push(esc(aw[i]));
+          i++; j++;
+        } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+          out.push(`<span class="del">${esc(aw[i])}</span>`);
+          i++;
+        } else {
+          out.push(`<span class="ins">${esc(bw[j])}</span>`);
+          j++;
+        }
+      }
+      while (i < m) out.push(`<span class="del">${esc(aw[i++])}</span>`);
+      while (j < n) out.push(`<span class="ins">${esc(bw[j++])}</span>`);
+      return out.join(" ");
+    }
+
+    function renderCards() {
+      const container = el("cards");
+      const active = visibleSuggestions();
+      const filteredSugs = state.filter === "all"
+        ? active
+        : active.filter(s => s.ui_group === state.filter);
+      const filteredRewrites = (state.filter === "all" || state.filter === "clarity")
+        ? state.rewrites
+        : [];
+
+      const filterBar = el("filterBar");
+      const hasAny = active.length > 0 || state.rewrites.length > 0 || state.ignoredKeys.size > 0;
+      filterBar.classList.toggle("show", hasAny);
+
+      const counts = { all: active.length + state.rewrites.length, correctness: 0, clarity: state.rewrites.length, conciseness: 0, tone: 0 };
+      active.forEach(s => { if (counts[s.ui_group] != null) counts[s.ui_group]++; });
+      document.querySelectorAll("#catPills .pill").forEach(p => {
+        const c = p.dataset.cat;
+        const baseLabel = { all: "All", correctness: "Grammar", clarity: "Clarity", conciseness: "Concise", tone: "Delivery" }[c];
+        p.textContent = counts[c] ? `${baseLabel} ${counts[c]}` : baseLabel;
+        p.classList.toggle("active", state.filter === c);
+      });
+
+      const acceptAllBtn = el("acceptAllBtn");
+      acceptAllBtn.style.display = active.length > 1 ? "inline-block" : "none";
+      const resetIgnoredBtn = el("resetIgnoredBtn");
+      resetIgnoredBtn.style.display = state.ignoredKeys.size > 0 ? "inline-block" : "none";
+      resetIgnoredBtn.textContent = `Reset ignored (${state.ignoredKeys.size})`;
+
+      updateScore();
+
+      const parts = [];
+
+      filteredSugs.forEach((s) => {
+        const idx = state.suggestions.indexOf(s);
+        const isLong = s.orig_text && s.orig_text.length > 48 && s.replacement;
+        const diffHtml = isLong
+          ? wordDiffHtml(s.orig_text, s.replacement)
+          : `<span class="del">${s.orig_text ? esc(s.orig_text) : "<em>(insert)</em>"}</span> &rarr; <span class="ins">${s.replacement ? esc(s.replacement) : "<em>(remove)</em>"}</span>`;
+        const paraTag = s.scopeType === "paragraph" ? `<div class="para-tag">Paragraph ${s.paraIndex + 1}</div>` : "";
+        const altsHtml = (s.alternatives && s.alternatives.length > 1)
+          ? `<div class="alts">${s.alternatives.map(a =>
+              `<button class="alt-chip" data-idx="${idx}" data-alt="${esc(a)}" type="button">${esc(a)}</button>`
+            ).join("")}</div>`
+          : "";
+
+        parts.push(`
+          <div class="card ${esc(s.ui_group || "clarity")}">
+            ${paraTag}
+            <div class="card-head">
+              <span class="lbl">${esc(s.label || "Suggestion")}</span>
+            </div>
+            <div class="diff">${diffHtml}</div>
+            ${altsHtml}
+            <div class="card-btns">
+              <button class="btn btn-sm primary" data-action="apply" data-idx="${idx}" type="button">Apply</button>
+              <button class="btn btn-sm" data-action="locate" data-idx="${idx}" type="button">Locate</button>
+              <button class="btn btn-sm" data-action="ignore" data-idx="${idx}" type="button">Ignore</button>
+            </div>
+          </div>
+        `);
+      });
+
+      filteredRewrites.forEach((rw, rIdx) => {
+        const paraTag = rw.scopeType === "paragraph" ? `<div class="para-tag">Paragraph ${rw.paraIndex + 1}</div>` : "";
+        parts.push(`
+          <div class="card clarity">
+            ${paraTag}
+            <div class="card-head">
+              <span class="lbl">Rephrase sentence</span>
+            </div>
+            <div class="diff">${wordDiffHtml(rw.orig_text, rw.replacement)}</div>
+            <div class="card-btns">
+              <button class="btn btn-sm primary" data-action="apply-rw" data-ridx="${rIdx}" type="button">Apply</button>
+              <button class="btn btn-sm" data-action="locate-rw" data-ridx="${rIdx}" type="button">Locate</button>
+              <button class="btn btn-sm" data-action="dismiss-rw" data-ridx="${rIdx}" type="button">Ignore</button>
+            </div>
+          </div>
+        `);
+      });
+
+      if (state.pass2Running) {
+        parts.push(`
+          <div class="card pending">
+            <div class="card-head">
+              <span class="lbl">Reviewing clarity and flow...</span>
+            </div>
+            <div style="font-size:11.5px;color:#334155;">
+              Checking ${state.pendingFlags.length} remaining section${state.pendingFlags.length === 1 ? "" : "s"}.
+            </div>
+          </div>
+        `);
+      }
+
+      if (!parts.length) {
+        parts.push(`<div class="card clean">Your text looks clean.</div>`);
+      }
+
+      container.innerHTML = parts.join("");
+
+      container.querySelectorAll("button[data-action]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const action = btn.dataset.action;
+          if (action === "apply") {
+            await applySuggestion(state.suggestions[Number(btn.dataset.idx)]);
+          } else if (action === "locate") {
+            await locateSuggestion(state.suggestions[Number(btn.dataset.idx)]);
+          } else if (action === "ignore") {
+            const s = state.suggestions[Number(btn.dataset.idx)];
+            state.ignoredKeys.add(sugKey(s));
+            renderCards();
+          } else if (action === "apply-rw") {
+            await applyRewrite(Number(btn.dataset.ridx));
+          } else if (action === "locate-rw") {
+            await locateTextInWord(state.rewrites[Number(btn.dataset.ridx)]);
+          } else if (action === "dismiss-rw") {
+            state.rewrites.splice(Number(btn.dataset.ridx), 1);
+            renderCards();
+          }
+        });
+      });
+
+      container.querySelectorAll("button.alt-chip").forEach(chip => {
+        chip.addEventListener("click", async () => {
+          const s = state.suggestions[Number(chip.dataset.idx)];
+          const alt = chip.dataset.alt;
+          await applySuggestion({ ...s, replacement: alt }, s);
+        });
+      });
+    }
+
+    function countOccurrencesBefore(haystack, needle, charStart) {
+      if (!needle) return 0;
+      let count = 0;
+      let pos = 0;
+      while (pos < charStart) {
+        const idx = haystack.indexOf(needle, pos);
+        if (idx === -1 || idx >= charStart) break;
+        count += 1;
+        pos = idx + Math.max(needle.length, 1);
+      }
+      return count;
+    }
+
+    async function getTargetContainer(ctx, scopeType, paraIndex) {
+      if (scopeType === "paragraph") {
+        const paras = ctx.document.body.paragraphs;
+        paras.load("items");
+        await ctx.sync();
+        if (paraIndex >= 0 && paraIndex < paras.items.length) {
+          return paras.items[paraIndex].getRange();
+        }
+      }
+      return ctx.document.getSelection();
+    }
+
+    async function findExactRange(ctx, container, textSnapshot, origText, charStart, charEnd) {
+      if (origText && origText.length <= 255) {
+        const occIdx = countOccurrencesBefore(textSnapshot, origText, charStart);
+        const hits = container.search(origText, { matchCase: true });
+        hits.load("items");
+        await ctx.sync();
+        if (hits.items.length > 0) {
+          return { mode: "replace", range: hits.items[Math.min(occIdx, hits.items.length - 1)] };
+        }
+        return null;
+      }
+
+      if (origText && origText.length > 255) {
+        const head = origText.slice(0, 100);
+        const tail = origText.slice(-100);
+        const headHits = container.search(head, { matchCase: true });
+        const tailHits = container.search(tail, { matchCase: true });
+        headHits.load("items");
+        tailHits.load("items");
+        await ctx.sync();
+        if (headHits.items.length > 0 && tailHits.items.length > 0) {
+          const hIdx = Math.min(countOccurrencesBefore(textSnapshot, head, charStart), headHits.items.length - 1);
+          const tIdx = Math.min(countOccurrencesBefore(textSnapshot, tail, Math.max(0, charEnd - 100)), tailHits.items.length - 1);
+          return { mode: "replace", range: headHits.items[hIdx].expandTo(tailHits.items[tIdx]) };
+        }
+        return null;
+      }
+
+      // Zero-width insertion: anchor on left or right context
+      if (charStart > 0) {
+        const anchorStart = Math.max(0, charStart - 18);
+        const anchor = textSnapshot.slice(anchorStart, charStart);
+        if (anchor.trim()) {
+          const occIdx = countOccurrencesBefore(textSnapshot, anchor, anchorStart);
+          const hits = container.search(anchor, { matchCase: true });
+          hits.load("items");
+          await ctx.sync();
+          if (hits.items.length > 0) {
+            return { mode: "after", range: hits.items[Math.min(occIdx, hits.items.length - 1)] };
+          }
+        }
+      }
+      if (charEnd < textSnapshot.length) {
+        const anchor = textSnapshot.slice(charEnd, Math.min(textSnapshot.length, charEnd + 18));
+        if (anchor.trim()) {
+          const occIdx = countOccurrencesBefore(textSnapshot, anchor, charEnd);
+          const hits = container.search(anchor, { matchCase: true });
+          hits.load("items");
+          await ctx.sync();
+          if (hits.items.length > 0) {
+            return { mode: "before", range: hits.items[Math.min(occIdx, hits.items.length - 1)] };
+          }
+        }
+      }
+      return null;
+    }
+
+    async function locateSuggestion(s) {
+      if (!state.inWord || !s) return;
+      await Word.run(async ctx => {
+        const container = await getTargetContainer(ctx, s.scopeType, s.paraIndex);
+        const found = await findExactRange(ctx, container, s.snapshot, s.orig_text, s.char_start, s.char_end);
+        if (found) {
+          found.range.select();
+          await ctx.sync();
+        }
+      });
+    }
+
+    async function locateTextInWord(rw) {
+      if (!state.inWord || !rw) return;
+      await Word.run(async ctx => {
+        const container = await getTargetContainer(ctx, rw.scopeType, rw.paraIndex);
+        const found = await findExactRange(ctx, container, rw.snapshot, rw.orig_text, rw.char_start, rw.char_end);
+        if (found) {
+          found.range.select();
+          await ctx.sync();
+        }
+      });
+    }
+
+    function computeInsertText(s) {
+      let repl = s.replacement || "";
+      if (!s.orig_text && repl && !/^[,.;:!?]/.test(repl)) {
+        const prev = s.char_start > 0 ? s.snapshot[s.char_start - 1] : " ";
+        const next = s.char_end < s.snapshot.length ? s.snapshot[s.char_end] : " ";
+        if (prev && !/\s/.test(prev)) repl = " " + repl;
+        if (next && !/\s/.test(next)) repl = repl + " ";
+      }
+      return repl;
+    }
+
+    async function applySuggestion(s, originalRef) {
+      if (!state.inWord || !s) return;
+      const targetRef = originalRef || s;
+      let applied = false;
+      await Word.run(async ctx => {
+        const container = await getTargetContainer(ctx, s.scopeType, s.paraIndex);
+        // Handle clean deletion without double spaces
+        let searchOrig = s.orig_text;
+        let searchStart = s.char_start;
+        let searchEnd = s.char_end;
+        let repl = s.replacement || "";
+
+        if (searchOrig && repl === "") {
+          const prev = searchStart > 0 ? s.snapshot[searchStart - 1] : "";
+          const next = searchEnd < s.snapshot.length ? s.snapshot[searchEnd] : "";
+          if (next === " " && (searchStart === 0 || prev === " ")) {
+            searchOrig = searchOrig + " ";
+            searchEnd += 1;
+          } else if (prev === " ") {
+            searchOrig = " " + searchOrig;
+            searchStart -= 1;
+          }
+        }
+
+        const found = await findExactRange(ctx, container, s.snapshot, searchOrig, searchStart, searchEnd);
+        if (!found) return;
+        if (found.mode === "replace") {
+          found.range.insertText(repl, Word.InsertLocation.replace);
+        } else if (found.mode === "after") {
+          found.range.insertText(computeInsertText(s), Word.InsertLocation.after);
+        } else if (found.mode === "before") {
+          found.range.insertText(computeInsertText(s), Word.InsertLocation.before);
+        }
+        await ctx.sync();
+        applied = true;
+      });
+      if (applied) {
+        const idx = state.suggestions.indexOf(targetRef);
+        if (idx !== -1) state.suggestions.splice(idx, 1);
+        renderCards();
+      }
+    }
+
+    async function applyRewrite(rIdx) {
+      const rw = state.rewrites[rIdx];
+      if (!state.inWord || !rw) return;
+      let applied = false;
+      await Word.run(async ctx => {
+        const container = await getTargetContainer(ctx, rw.scopeType, rw.paraIndex);
+        const found = await findExactRange(ctx, container, rw.snapshot, rw.orig_text, rw.char_start, rw.char_end);
+        if (!found) return;
+        found.range.insertText(rw.replacement, Word.InsertLocation.replace);
+        await ctx.sync();
+        applied = true;
+      });
+      if (applied) {
+        state.rewrites.splice(rIdx, 1);
+        renderCards();
+      }
+    }
+
+    async function acceptAll() {
+      const active = visibleSuggestions().slice();
+      // Apply from bottom of document upward so earlier offsets stay intact
+      active.sort((a, b) => (b.paraIndex - a.paraIndex) || (b.char_start - a.char_start));
+      for (const s of active) {
+        await applySuggestion(s);
+      }
+    }
+
+    async function runCheck(scope) {
+      if (!state.inWord) {
+        el("cards").innerHTML = `<div class="card notice">Open this task pane inside Microsoft Word to check a selection or document.</div>`;
+        return;
+      }
+
+      if (state.abortCtrl) state.abortCtrl.abort();
+      state.runSeq += 1;
+      const mySeq = state.runSeq;
+      state.abortCtrl = new AbortController();
+      const signal = state.abortCtrl.signal;
+
+      state.scope = scope;
+      state.suggestions = [];
+      state.rewrites = [];
+      state.pendingFlags = [];
+      state.pass2Running = false;
+      state.lastTimings = null;
+      state.lastWordCount = 0;
+
+      setStage(1, "running", scope === "document" ? "Reading document..." : "Checking selection...", true);
+      setStage(2, "", "Waiting for Pass 1");
+      el("cards").innerHTML = "";
+
+      const blocks = [];
+      try {
+        await Word.run(async ctx => {
+          if (scope === "selection") {
+            const sel = ctx.document.getSelection();
+            sel.load("text");
+            await ctx.sync();
+            const txt = (sel.text || "").trim();
+            if (txt) blocks.push({ scopeType: "selection", paraIndex: 0, text: txt });
+          } else {
+            const paras = ctx.document.body.paragraphs;
+            paras.load("items/text");
+            await ctx.sync();
+            paras.items.forEach((p, idx) => {
+              const txt = (p.text || "").trim();
+              if (txt.length >= 2) {
+                blocks.push({ scopeType: "paragraph", paraIndex: idx, text: txt });
+              }
+            });
+          }
+        });
+      } catch (err) {
+        setStage(1, "err", "Could not read Word document");
+        el("cards").innerHTML = `<div class="card correctness">Word API error: ${esc(err.message || err)}</div>`;
+        return;
+      }
+
+      if (mySeq !== state.runSeq) return;
+      if (!blocks.length) {
+        setStage(1, "", "Ready");
+        setStage(2, "", "Idle");
+        el("cards").innerHTML = `<div class="card notice">${
+          scope === "selection"
+            ? "Select text in your Word document first, then click <strong>Check selection</strong>."
+            : "Your Word document has no text paragraphs to check."
+        }</div>`;
+        return;
+      }
+
+      const aggTimings = {};
+      let totalPass1Ms = 0;
+      let formalitySum = 0;
+      let formalityCount = 0;
+      const flaggedItems = [];
+
+      try {
+        for (let i = 0; i < blocks.length; i++) {
+          if (mySeq !== state.runSeq) return;
+          const b = blocks[i];
+          state.lastWordCount += b.text.split(/\s+/).filter(Boolean).length;
+          if (blocks.length > 1) {
+            setStage(1, "running", `Paragraph ${i + 1} of ${blocks.length}`, true);
+          }
+
+          const resp = await fetch(`${state.serverUrl}/api/check`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: b.text, mode: state.mode }),
+            signal
+          });
+          if (!resp.ok) throw new Error(`Server returned HTTP ${resp.status}`);
+          const data = await resp.json();
+          if (mySeq !== state.runSeq) return;
+
+          totalPass1Ms += Number(data.elapsed_ms || 0);
+          if (data.tone_label) state.lastTone = data.tone_label;
+          if (typeof data.formality_score === "number") {
+            formalitySum += data.formality_score;
+            formalityCount += 1;
+          }
+          if (data.engine_timings_ms) {
+            for (const [k, v] of Object.entries(data.engine_timings_ms)) {
+              aggTimings[k] = Math.round(((aggTimings[k] || 0) + Number(v)) * 10) / 10;
+            }
+          }
+
+          (data.suggestions || []).forEach(s => {
+            state.suggestions.push({
+              ...s,
+              scopeType: b.scopeType,
+              paraIndex: b.paraIndex,
+              snapshot: b.text
+            });
+          });
+
+          (data.flagged_for_rewrite || []).forEach(fl => {
+            flaggedItems.push({
+              ...fl,
+              scopeType: b.scopeType,
+              paraIndex: b.paraIndex,
+              snapshot: b.text
+            });
+          });
+        }
+      } catch (err) {
+        if (err.name === "AbortError" || mySeq !== state.runSeq) return;
+        setStage(1, "err", "Server unreachable");
+        setStage(2, "", "Skipped");
+        el("cards").innerHTML = `<div class="card correctness">Could not reach Redline at <strong>${esc(state.serverUrl)}</strong>. Start the server or open <strong>Server</strong> settings above.</div>`;
+        return;
+      }
+
+      state.lastTimings = aggTimings;
+      state.lastFormality = formalityCount ? formalitySum / formalityCount : null;
+      renderTrace();
+      setStage(1, "done", "Done");
+
+      if (!flaggedItems.length) {
+        state.pass2Running = false;
+        setStage(2, "done", "Done");
+        renderCards();
+        return;
+      }
+
+      // Clarity & flow pass (granular individual edits, cancellable)
+      const queue = flaggedItems.slice(0, 12);
+      state.pass2Running = true;
+      state.pendingFlags = queue;
+      setStage(2, "running", `Reviewing 1 of ${queue.length}...`, true);
+      renderCards();
+
+      let completed = 0;
+      let addedClarity = 0;
+      for (const fl of queue) {
+        if (mySeq !== state.runSeq) return;
+        try {
+          const r = await fetch(`${state.serverUrl}/api/rewrite`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: fl.text, mode: state.mode }),
+            signal
+          });
+          if (!r.ok) continue;
+          const d = await r.json();
+          if (mySeq !== state.runSeq) return;
+          const rwEdits = Array.isArray(d.edits) ? d.edits : [];
+          if (d.changed && rwEdits.length > 0) {
+            for (const ed of rwEdits) {
+              const cs = fl.char_start + ed.char_start;
+              const ce = fl.char_start + ed.char_end;
+              const overlaps = state.suggestions.some(
+                ex => ex.paraIndex === fl.paraIndex && cs < ex.char_end && ex.char_start < ce
+              );
+              if (overlaps) continue;
+              state.suggestions.push({
+                ...ed,
+                char_start: cs,
+                char_end: ce,
+                scopeType: fl.scopeType,
+                paraIndex: fl.paraIndex,
+                snapshot: fl.snapshot
+              });
+              addedClarity += 1;
+            }
+          } else if (d.changed && d.rewritten && d.rewritten.trim() !== fl.text.trim()) {
+            state.rewrites.push({
+              orig_text: fl.text,
+              replacement: d.rewritten.trim(),
+              char_start: fl.char_start,
+              char_end: fl.char_end,
+              reason: fl.reason || "",
+              scopeType: fl.scopeType,
+              paraIndex: fl.paraIndex,
+              snapshot: fl.snapshot
+            });
+            addedClarity += 1;
+          }
+        } catch (err) {
+          if (err.name === "AbortError" || mySeq !== state.runSeq) return;
+        }
+        completed += 1;
+        state.pendingFlags = queue.slice(completed);
+        setStage(2, "running", `Reviewing ${Math.min(completed + 1, queue.length)} of ${queue.length}...`, true);
+        renderCards();
+      }
+
+      if (mySeq !== state.runSeq) return;
+      state.pass2Running = false;
+      state.pendingFlags = [];
+      setStage(2, "done", addedClarity > 0 ? `${addedClarity} suggestion${addedClarity === 1 ? "" : "s"}` : "Done");
+      renderCards();
+    }
+
+    function wireUi() {
+      el("serverUrl").value = state.serverUrl;
+      setMode(state.mode);
+
+      el("settingsBtn").addEventListener("click", () => {
+        el("settingsPanel").classList.toggle("open");
+      });
+
+      el("saveServerBtn").addEventListener("click", async () => {
+        const val = el("serverUrl").value.trim().replace(/\/+$/, "");
+        if (!val) return;
+        state.serverUrl = val;
+        localStorage.setItem("redline_word_server", val);
+        const ok = await checkHealth();
+        if (ok) el("settingsPanel").classList.remove("open");
+      });
+
+      document.querySelectorAll(".mode-btn").forEach(b => {
+        b.addEventListener("click", () => setMode(b.dataset.mode));
+      });
+
+      document.querySelectorAll("#catPills .pill").forEach(p => {
+        p.addEventListener("click", () => {
+          state.filter = p.dataset.cat;
+          renderCards();
+        });
+      });
+
+      el("checkSelBtn").addEventListener("click", () => runCheck("selection"));
+      el("checkDocBtn").addEventListener("click", () => runCheck("document"));
+      el("acceptAllBtn").addEventListener("click", acceptAll);
+      el("resetIgnoredBtn").addEventListener("click", () => {
+        state.ignoredKeys.clear();
+        renderCards();
+      });
+
+      checkHealth();
+    }
+
+    Office.onReady(info => {
+      state.inWord = info && info.host === Office.HostType.Word;
+      wireUi();
+      if (!state.inWord) {
+        el("cards").innerHTML = `<div class="card notice">Preview mode. Sideload <strong>manifest.xml</strong> inside Microsoft Word to check and edit documents.</div>`;
+      }
+    });
+  </script>
+</body>
+</html>

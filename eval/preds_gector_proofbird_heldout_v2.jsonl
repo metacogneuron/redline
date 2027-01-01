@@ -1,0 +1,10 @@
+{"id": "hg001", "pred": "The collection of sensor readings was corrupted during transit."}
+{"id": "hg002", "pred": "The results depend on the initial learning rate."}
+{"id": "hg003", "pred": "We trained encoder model on three public datasets."}
+{"id": "hg004", "pred": "Last month the lab releases a new benchmark suite."}
+{"id": "hg005", "pred": "The new scheduler prevents memory leaks in seperate threads."}
+{"id": "hg006", "pred": "Several researchers noted the same anomaly in their logs."}
+{"id": "hg007", "pred": "The script avoids to load the entire archive into memory."}
+{"id": "hg008", "pred": "The study reached to a clear conclusion about latency."}
+{"id": "hg009", "pred": "Neither checkpoint exceeded the 4 GB memory ceiling during testing."}
+{"id": "hg010", "pred": "Because the cache was warm, the second query finished in 12 milliseconds."}

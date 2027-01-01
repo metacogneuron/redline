@@ -1,0 +1,42 @@
+[{"stream_name":"stdout","time":38.812453515,"data":"CUDA available: True\n"}
+,{"stream_name":"stdout","time":38.855784807,"data":"GPU 0: Tesla T4 (15.6 GB)\n"}
+,{"stream_name":"stdout","time":39.065519468,"data":"Found SFT v2 adapter at: /kaggle/input/notebooks/galiasamuel/minimal-edit-sft-qwen25-3b-v2/lora_adapter_v2\n"}
+,{"stream_name":"stdout","time":39.065551505,"data":"Building RLVR prompt pool from grammarly/coedit...\n"}
+,{"stream_name":"stderr","time":39.340601591,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":42.295405005,"data":"\rGenerating train split:   0%|          | 0/69071 [00:00\u003c?, ? examples/s]\rGenerating train split:  59%|█████▉    | 40731/69071 [00:00\u003c00:00, 367482.48 examples/s]\rGenerating train split: 100%|██████████| 69071/69071 [00:00\u003c00:00, 422818.65 examples/s]\n"}
+,{"stream_name":"stderr","time":42.303877878,"data":"\rGenerating validation split:   0%|          | 0/1712 [00:00\u003c?, ? examples/s]\rGenerating validation split: 100%|██████████| 1712/1712 [00:00\u003c00:00, 216356.28 examples/s]\n"}
+,{"stream_name":"stdout","time":48.713794982,"data":"Built 2400 RLVR prompts (600 per mode)\n"}
+,{"stream_name":"stdout","time":48.719509717,"data":"Loading base model Qwen/Qwen2.5-3B-Instruct + dual adapters (policy \u0026 ref)...\n"}
+,{"stream_name":"stderr","time":86.162164678,"data":"\rFetching 2 files:   0%|          | 0/2 [00:00\u003c?, ?it/s]\rFetching 2 files:  50%|█████     | 1/2 [00:20\u003c00:20, 20.27s/it]\rFetching 2 files: 100%|██████████| 2/2 [00:35\u003c00:00, 17.03s/it]\rFetching 2 files: 100%|██████████| 2/2 [00:35\u003c00:00, 17.51s/it]\n"}
+,{"stream_name":"stderr","time":90.197039435,"data":"\rLoading weights:   0%|          | 0/434 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 1/434 [00:00\u003c06:08,  1.17it/s]\rLoading weights:  17%|█▋        | 75/434 [00:00\u003c00:03, 105.99it/s]\rLoading weights:  26%|██▋       | 115/434 [00:01\u003c00:02, 121.02it/s]\rLoading weights:  33%|███▎      | 144/434 [00:01\u003c00:02, 129.98it/s]\rLoading weights:  39%|███▊      | 168/434 [00:01\u003c00:01, 135.06it/s]\rLoading weights:  44%|████▎     | 189/434 [00:01\u003c00:01, 127.40it/s]\rLoading weights:  48%|████▊     | 207/434 [00:01\u003c00:01, 135.46it/s]\rLoading weights:  52%|█████▏    | 225/434 [00:01\u003c00:01, 140.96it/s]\rLoading weights:  56%|█████▌    | 242/434 [00:02\u003c00:01, 142.45it/s]\rLoading weights:  60%|█████▉    | 259/434 [00:02\u003c00:01, 141.25it/s]\rLoading weights:  63%|██████▎   | 275/434 [00:02\u003c00:01, 137.07it/s]\rLoading weights:  67%|██████▋   | 291/434 [00:02\u003c00:01, 121.96it/s]\rLoading weights:  73%|███████▎  | 315/434 [00:02\u003c00:00, 128.27it/s]\rLoading weights:  78%|███████▊  | 339/434 [00:02\u003c00:00, 134.47it/s]\rLoading weights:  81%|████████▏ | 353/434 [00:02\u003c00:00, 130.78it/s]\rLoading weights:  86%|████████▋ | 375/434 [00:03\u003c00:00, 124.64it/s]\rLoading weights:  92%|█████████▏| 399/434 [00:03\u003c00:00, 136.69it/s]\rLoading weights:  95%|█████████▌| 413/434 [00:03\u003c00:00, 129.72it/s]\rLoading weights: 100%|██████████| 434/434 [00:03\u003c00:00, 124.52it/s]\n"}
+,{"stream_name":"stdout","time":92.544128501,"data":"Trainable policy params: 29,933,568\n"}
+,{"stream_name":"stdout","time":427.783682099,"data":"Prompt 100/2400 | opt_steps=4 | ties=63 | avg_reward=0.599 | avg_kl=0.0001 | 5.6 min\n"}
+,{"stream_name":"stdout","time":726.122439922,"data":"Prompt 200/2400 | opt_steps=9 | ties=124 | avg_reward=0.572 | avg_kl=0.0010 | 10.6 min\n"}
+,{"stream_name":"stdout","time":1055.268947275,"data":"Prompt 300/2400 | opt_steps=14 | ties=184 | avg_reward=0.576 | avg_kl=0.0017 | 16.0 min\n"}
+,{"stream_name":"stdout","time":2670.360576175,"data":"Prompt 800/2400 | opt_steps=40 | ties=479 | avg_reward=0.600 | avg_kl=0.0030 | 43.0 min\n"}
+,{"stream_name":"stdout","time":3321.796755817,"data":"Prompt 1000/2400 | opt_steps=49 | ties=603 | avg_reward=0.572 | avg_kl=0.0065 | 53.8 min\n"}
+,{"stream_name":"stdout","time":5206.4847773,"data":"Prompt 1600/2400 | opt_steps=74 | ties=1002 | avg_reward=0.571 | avg_kl=0.0071 | 85.2 min\n"}
+,{"stream_name":"stdout","time":5804.023285766,"data":"Prompt 1800/2400 | opt_steps=83 | ties=1129 | avg_reward=0.630 | avg_kl=0.0073 | 95.2 min\n"}
+,{"stream_name":"stdout","time":7678.184903251,"data":"Prompt 2400/2400 | opt_steps=111 | ties=1510 | avg_reward=0.617 | avg_kl=0.0151 | 126.4 min\n"}
+,{"stream_name":"stdout","time":7678.198266137,"data":"\n"}
+,{"stream_name":"stdout","time":7678.198294298,"data":"Evaluating (60 sentences) -\u003e preds_qwen25_3b_rlvr_diag_v1.jsonl\n"}
+,{"stream_name":"stdout","time":7747.232982262,"data":"Finished evaluation in 69.0s\n"}
+,{"stream_name":"stdout","time":7747.233037075,"data":"\n"}
+,{"stream_name":"stdout","time":7747.233045272,"data":"Evaluating (40 sentences) -\u003e preds_qwen25_3b_rlvr_heldout_v2.jsonl\n"}
+,{"stream_name":"stdout","time":7795.346268147,"data":"Finished evaluation in 48.1s\n"}
+,{"stream_name":"stdout","time":7796.003155292,"data":"\n"}
+,{"stream_name":"stdout","time":7796.003193448,"data":"RLVR summary: {\n"}
+,{"stream_name":"stdout","time":7796.003204959,"data":"  \"num_prompts\": 2400,\n"}
+,{"stream_name":"stdout","time":7796.00320918,"data":"  \"updated_prompts\": 890,\n"}
+,{"stream_name":"stdout","time":7796.003229041,"data":"  \"skipped_ties\": 1510,\n"}
+,{"stream_name":"stdout","time":7796.003234182,"data":"  \"opt_steps\": 111,\n"}
+,{"stream_name":"stdout","time":7796.003238899,"data":"  \"final_avg_reward_100\": 0.6174,\n"}
+,{"stream_name":"stdout","time":7796.003243407,"data":"  \"total_minutes\": 129.29\n"}
+,{"stream_name":"stdout","time":7796.003248478,"data":"}\n"}
+,{"stream_name":"stderr","time":7801.819287777,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":7801.819339216,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":7802.071483656,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":7802.071515279,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":7802.838796648,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":7803.918568326,"data":"[NbConvertApp] Writing 410569 bytes to __results__.html\n"}
+]

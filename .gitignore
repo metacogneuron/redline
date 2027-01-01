@@ -1,0 +1,31 @@
+# Python / virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Model weights, large artifacts, and staging release folder
+release/
+models/
+*.safetensors
+*.gguf
+*.onnx
+*.bin
+*.pt
+*.pth
+eval/kaggle_sft_v1/lora_adapter_*/
+eval/kaggle_sft_v2/lora_adapter_*/
+eval/kaggle_sft_v3/lora_adapter_*/
+eval/kaggle_rlvr_v1/lora_adapter_*/
+eval/kaggle_rlvr_v2/lora_adapter_*/
+eval/kaggle_merge_v1/merged_adapters/
+eval/kaggle_redline_v2/lora_adapter_*/
+eval/kaggle_redline_v2_1/lora_adapter_*/
+eval/kaggle_sft_v1_debug/
+eval/kaggle_sft_v1_check/
+
+# Local one-off deploy helpers and OS files
+scripts/fix_caddy.py
+.DS_Store
+Thumbs.db

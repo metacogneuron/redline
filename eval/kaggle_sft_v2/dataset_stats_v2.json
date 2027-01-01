@@ -1,0 +1,26 @@
+{
+  "<grammar>": {
+    "train_edited": 6925,
+    "train_identity": 2975,
+    "val_total": 100,
+    "mean_edit_ratio": 0.108
+  },
+  "<clarity>": {
+    "train_edited": 4349,
+    "train_identity": 1223,
+    "val_total": 100,
+    "mean_edit_ratio": 0.163
+  },
+  "<conciseness>": {
+    "train_edited": 3079,
+    "train_identity": 1026,
+    "val_total": 100,
+    "mean_edit_ratio": 0.247
+  },
+  "<academic>": {
+    "train_edited": 5425,
+    "train_identity": 1808,
+    "val_total": 100,
+    "mean_edit_ratio": 0.115
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "galiasamuel/minimal-edit-lora-merge-eval-v1",
+  "title": "Minimal-Edit LoRA Merge Eval v1",
+  "code_file": "eval_merged_lora.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [
+    "galiasamuel/minimal-edit-sft-qwen25-3b-v3-human",
+    "galiasamuel/minimal-edit-rlvr-grpo-qwen25-3b-v2"
+  ],
+  "model_sources": []
+}

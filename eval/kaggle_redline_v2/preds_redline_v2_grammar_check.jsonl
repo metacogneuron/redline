@@ -1,0 +1,10 @@
+{"id": "hg001", "mode": "<standard>", "orig": "The collection of sensor readings were corrupted during transit.", "pred": "The collection of sensor readings was corrupted during transit."}
+{"id": "hg002", "mode": "<standard>", "orig": "The results depend of the initial learning rate.", "pred": "The results depend on the initial learning rate."}
+{"id": "hg003", "mode": "<standard>", "orig": "We trained encoder model on three public datasets.", "pred": "We trained the encoder model on three public datasets."}
+{"id": "hg004", "mode": "<standard>", "orig": "Last month the lab releases a new benchmark suite.", "pred": "Last month the lab released a new benchmark suite."}
+{"id": "hg005", "mode": "<standard>", "orig": "The new scheduler prevents memory leaks in seperate threads.", "pred": "The new scheduler prevents memory leaks in separate threads."}
+{"id": "hg006", "mode": "<standard>", "orig": "Several researcher noted the same anomaly in their logs.", "pred": "Several researchers noted the same anomaly in their logs."}
+{"id": "hg007", "mode": "<standard>", "orig": "The script avoids to load the entire archive into memory.", "pred": "The script avoids loading the entire archive into memory."}
+{"id": "hg008", "mode": "<standard>", "orig": "The study reached to a clear conclusion about latency.", "pred": "The study reached a clear conclusion about latency."}
+{"id": "hg009", "mode": "<standard>", "orig": "Neither checkpoint exceeded the 4 GB memory ceiling during testing.", "pred": "Neither checkpoint exceeded the 4 GB memory ceiling during testing."}
+{"id": "hg010", "mode": "<standard>", "orig": "Because the cache was warm, the second query finished in 12 milliseconds.", "pred": "Because the cache was warm, the second query finished in 12 milliseconds."}

@@ -1,0 +1,22 @@
+[{"stream_name":"stdout","time":40.800903433,"data":"Found v3_human: /kaggle/input/notebooks/galiasamuel/minimal-edit-sft-qwen25-3b-v3-human/lora_adapter_v3_human\n"}
+,{"stream_name":"stdout","time":40.800969677,"data":"Found rlvr_v2:  /kaggle/input/notebooks/galiasamuel/minimal-edit-rlvr-grpo-qwen25-3b-v2/lora_adapter_rlvr_v2/policy\n"}
+,{"stream_name":"stderr","time":41.130486366,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":76.444981665,"data":"\rFetching 2 files:   0%|          | 0/2 [00:00\u003c?, ?it/s]\rFetching 2 files:  50%|█████     | 1/2 [00:33\u003c00:33, 33.20s/it]\rFetching 2 files: 100%|██████████| 2/2 [00:33\u003c00:00, 16.60s/it]\n"}
+,{"stream_name":"stderr","time":80.569623741,"data":"\rLoading weights:   0%|          | 0/434 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 1/434 [00:00\u003c05:33,  1.30it/s]\rLoading weights:  15%|█▍        | 64/434 [00:00\u003c00:03, 97.76it/s]\rLoading weights:  23%|██▎       | 98/434 [00:01\u003c00:02, 122.52it/s]\rLoading weights:  29%|██▉       | 125/434 [00:01\u003c00:02, 122.10it/s]\rLoading weights:  34%|███▎      | 146/434 [00:01\u003c00:02, 136.12it/s]\rLoading weights:  38%|███▊      | 167/434 [00:01\u003c00:02, 132.88it/s]\rLoading weights:  43%|████▎     | 185/434 [00:01\u003c00:01, 132.41it/s]\rLoading weights:  48%|████▊     | 207/434 [00:01\u003c00:01, 137.49it/s]\rLoading weights:  51%|█████▏    | 223/434 [00:01\u003c00:01, 133.26it/s]\rLoading weights:  56%|█████▌    | 243/434 [00:02\u003c00:01, 145.00it/s]\rLoading weights:  60%|█████▉    | 259/434 [00:02\u003c00:01, 138.52it/s]\rLoading weights:  64%|██████▍   | 279/434 [00:02\u003c00:01, 141.14it/s]\rLoading weights:  68%|██████▊   | 294/434 [00:02\u003c00:01, 133.50it/s]\rLoading weights:  73%|███████▎  | 315/434 [00:02\u003c00:00, 148.16it/s]\rLoading weights:  76%|███████▋  | 331/434 [00:02\u003c00:00, 134.91it/s]\rLoading weights:  81%|████████  | 351/434 [00:02\u003c00:00, 125.63it/s]\rLoading weights:  87%|████████▋ | 376/434 [00:03\u003c00:00, 140.16it/s]\rLoading weights:  92%|█████████▏| 399/434 [00:03\u003c00:00, 148.13it/s]\rLoading weights:  97%|█████████▋| 423/434 [00:03\u003c00:00, 151.98it/s]\rLoading weights: 100%|██████████| 434/434 [00:03\u003c00:00, 128.42it/s]\n"}
+,{"stream_name":"stdout","time":84.899673725,"data":"\n"}
+,{"stream_name":"stdout","time":84.899718325,"data":"Creating linear merge merge_50_50 with weights [0.5, 0.5]...\n"}
+,{"stream_name":"stdout","time":157.54245415,"data":"Evaluated merge_50_50 -\u003e preds_merge_50_50_diag_v1.jsonl (71.9s)\n"}
+,{"stream_name":"stdout","time":205.116393,"data":"Evaluated merge_50_50 -\u003e preds_merge_50_50_heldout_v2.jsonl (47.5s)\n"}
+,{"stream_name":"stdout","time":205.116433915,"data":"\n"}
+,{"stream_name":"stdout","time":205.116439834,"data":"Creating linear merge merge_60_40 with weights [0.6, 0.4]...\n"}
+,{"stream_name":"stdout","time":275.679490298,"data":"Evaluated merge_60_40 -\u003e preds_merge_60_40_diag_v1.jsonl (69.8s)\n"}
+,{"stream_name":"stdout","time":323.548558042,"data":"Evaluated merge_60_40 -\u003e preds_merge_60_40_heldout_v2.jsonl (47.8s)\n"}
+,{"stream_name":"stdout","time":324.453437602,"data":"\n"}
+,{"stream_name":"stdout","time":324.453464168,"data":"LoRA merge evaluation complete.\n"}
+,{"stream_name":"stderr","time":330.916991249,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":330.917014429,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":331.179823899,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":331.179849775,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":331.958026944,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":333.018009674,"data":"[NbConvertApp] Writing 322087 bytes to __results__.html\n"}
+]

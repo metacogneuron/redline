@@ -1,0 +1,60 @@
+{"id": "g001", "pred": "The list of required documents is on the desk."}
+{"id": "g002", "pred": "Each of the participants has submitted a report."}
+{"id": "g003", "pred": "Yesterday we discussed the budget for the next quarter."}
+{"id": "g004", "pred": "She has gone to the clinic twice this week."}
+{"id": "g005", "pred": "The team is interested in testing the new protocol."}
+{"id": "g006", "pred": "We arrived at the airport two hours early."}
+{"id": "g007", "pred": "He bought a new laptop before the semester started."}
+{"id": "g008", "pred": "She gave me some useful advice about the interview."}
+{"id": "g009", "pred": "There is a clear difference between the two graphs."}
+{"id": "g010", "pred": "The committee will receive the final draft tomorrow."}
+{"id": "g011", "pred": "We need to do research on this phenomenon."}
+{"id": "g012", "pred": "The experiment succeeded, however the sample size was small."}
+{"id": "g013", "pred": "The data show a steady decline in latency across all five runs."}
+{"id": "g014", "pred": "Neither the server nor the backup drive failed during the outage."}
+{"id": "g015", "pred": "If the threshold rises too high, the filter drops valid edits."}
+{"id": "cl001", "pred": "When the manager spoke to the analyst, she looked concerned."}
+{"id": "cl002", "pred": "The committee decided to postpone the launch."}
+{"id": "cl003", "pred": "We performed an evaluation of the model on four benchmarks."}
+{"id": "cl004", "pred": "Running late for the train, the keys slipped from his pocket."}
+{"id": "cl005", "pred": "It is not unlikely that the patch will fail to prevent the crash."}
+{"id": "cl006", "pred": "The reason the build broke is because a dependency changed."}
+{"id": "cl007", "pred": "There are several factors that influence the final accuracy."}
+{"id": "cl008", "pred": "The error log was reviewed and the timeout was increased by the engineer."}
+{"id": "cl009", "pred": "The system only processes English sentences from the queue."}
+{"id": "cl010", "pred": "This change has the effect of lowering memory usage during inference."}
+{"id": "cl011", "pred": "The report provides an explanation of how the router selects nodes."}
+{"id": "cl012", "pred": "They updated the schema, which caused several tests to break."}
+{"id": "cl013", "pred": "Each worker reads one shard, scores the edits, and writes a summary."}
+{"id": "cl014", "pred": "We cap memory at 4 GB so the desktop stays responsive."}
+{"id": "cl015", "pred": "Short sentences help readers follow technical arguments without rereading."}
+{"id": "co001", "pred": "Due to the fact that the server crashed, we lost the session."}
+{"id": "co002", "pred": "In order to reduce latency, we quantized the weights."}
+{"id": "co003", "pred": "The team reviewed the past history of the incident."}
+{"id": "co004", "pred": "Each and every checkpoint is saved to disk."}
+{"id": "co005", "pred": "It is important to note that precision matters more than recall here."}
+{"id": "co006", "pred": "At this point in time, the model supports only English."}
+{"id": "co007", "pred": "In the event that the job times out, restart from the last checkpoint."}
+{"id": "co008", "pred": "The two algorithms returned the same identical output."}
+{"id": "co009", "pred": "She can process large batches quickly."}
+{"id": "co010", "pred": "We tested the pipeline for the purpose of measuring peak memory."}
+{"id": "co011", "pred": "We need to plan in advance before the deadline arrives."}
+{"id": "co012", "pred": "In spite of the fact that the dataset was small, accuracy improved."}
+{"id": "co013", "pred": "The script filters noisy pairs before training starts."}
+{"id": "co014", "pred": "F0.5 weights precision twice as heavily as recall."}
+{"id": "co015", "pred": "Quantization shrinks model size with minimal accuracy loss."}
+{"id": "ac001", "pred": "The results do not support the initial hypothesis."}
+{"id": "ac002", "pred": "This section looks at how edit distance affects fluency."}
+{"id": "ac003", "pred": "A lot of earlier studies ignored false positives."}
+{"id": "ac004", "pred": "The baseline got worse on long sentences."}
+{"id": "ac005", "pred": "We found that identity pairs prevent over-editing."}
+{"id": "ac006", "pred": "The model is fast; plus, it runs on a standard CPU."}
+{"id": "ac007", "pred": "The difference between the two checkpoints is big."}
+{"id": "ac008", "pred": "These numbers appear across every test split."}
+{"id": "ac009", "pred": "It's kind of hard to separate style from grammar."}
+{"id": "ac010", "pred": "The paper talks about stuff like token alignment and merging."}
+{"id": "ac011", "pred": "We threw away pairs that changed more than half the tokens."}
+{"id": "ac012", "pred": "A tiny bit of the data contained formatting errors."}
+{"id": "ac013", "pred": "Prior studies demonstrate that precision-weighted metrics correlate better with user trust."}
+{"id": "ac014", "pred": "Table 2 summarizes the precision, recall, and F0.5 scores across all four modes."}
+{"id": "ac015", "pred": "Although the corpus is modest in size, the filtered pairs yield consistent gains."}

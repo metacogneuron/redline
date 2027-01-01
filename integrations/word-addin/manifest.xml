@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<OfficeApp
+  xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+  xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+  xsi:type="TaskPaneApp">
+
+  <!--
+    Redline Add-in Manifest for Microsoft Word.
+    Default URLs point to a local Redline server at http://127.0.0.1:8130.
+    For Word on the Web or a self-hosted server, replace http://127.0.0.1:8130
+    with your own HTTPS origin in SourceLocation, IconUrl, HighResolutionIconUrl,
+    and the Resources section below.
+  -->
+
+  <Id>b9e2d8f4-4c6a-4e2f-9c2a-6e8b9a3d1042</Id>
+  <Version>1.1.0.0</Version>
+  <ProviderName>Redline</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="Redline"/>
+  <Description DefaultValue="Local, deterministic grammar, clarity, conciseness, and tone proofreader for Microsoft Word."/>
+  <IconUrl DefaultValue="http://127.0.0.1:8130/word/assets/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="http://127.0.0.1:8130/word/assets/icon-80.png"/>
+  <SupportUrl DefaultValue="https://github.com/metacogneuron/redline"/>
+
+  <AppDomains>
+    <AppDomain>http://127.0.0.1:8130</AppDomain>
+    <AppDomain>http://localhost:8130</AppDomain>
+  </AppDomains>
+
+  <Hosts>
+    <Host Name="Document"/>
+  </Hosts>
+
+  <Requirements>
+    <Sets DefaultMinVersion="1.3">
+      <Set Name="WordApi"/>
+    </Sets>
+  </Requirements>
+
+  <DefaultSettings>
+    <SourceLocation DefaultValue="http://127.0.0.1:8130/word/taskpane.html"/>
+  </DefaultSettings>
+
+  <Permissions>ReadWriteDocument</Permissions>
+
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="Document">
+        <DesktopFormFactor>
+          <GetStarted>
+            <Title resid="Redline.GetStartedTitle"/>
+            <Description resid="Redline.GetStartedDesc"/>
+            <LearnMoreUrl resid="Redline.LearnMoreUrl"/>
+          </GetStarted>
+
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <OfficeTab id="TabHome">
+              <Group id="Redline.Group">
+                <Label resid="Redline.GroupLabel"/>
+                <Icon>
+                  <bt:Image size="16" resid="Redline.Icon16"/>
+                  <bt:Image size="32" resid="Redline.Icon32"/>
+                  <bt:Image size="80" resid="Redline.Icon80"/>
+                </Icon>
+                <Control xsi:type="Button" id="Redline.TaskpaneButton">
+                  <Label resid="Redline.ButtonLabel"/>
+                  <Supertip>
+                    <Title resid="Redline.ButtonLabel"/>
+                    <Description resid="Redline.ButtonTooltip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Redline.Icon16"/>
+                    <bt:Image size="32" resid="Redline.Icon32"/>
+                    <bt:Image size="80" resid="Redline.Icon80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>RedlineTaskpane</TaskpaneId>
+                    <SourceLocation resid="Redline.TaskpaneUrl"/>
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Redline.Icon16" DefaultValue="http://127.0.0.1:8130/word/assets/icon-16.png"/>
+        <bt:Image id="Redline.Icon32" DefaultValue="http://127.0.0.1:8130/word/assets/icon-32.png"/>
+        <bt:Image id="Redline.Icon80" DefaultValue="http://127.0.0.1:8130/word/assets/icon-80.png"/>
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="Redline.TaskpaneUrl" DefaultValue="http://127.0.0.1:8130/word/taskpane.html"/>
+        <bt:Url id="Redline.LearnMoreUrl" DefaultValue="https://github.com/metacogneuron/redline"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="Redline.GroupLabel" DefaultValue="Redline"/>
+        <bt:String id="Redline.ButtonLabel" DefaultValue="Open Redline"/>
+        <bt:String id="Redline.GetStartedTitle" DefaultValue="Redline is ready"/>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="Redline.ButtonTooltip" DefaultValue="Check your selection or full document for grammar, clarity, conciseness, and tone with Redline."/>
+        <bt:String id="Redline.GetStartedDesc" DefaultValue="Open the Redline task pane from the Home tab to review grammar, clarity, conciseness, and tone suggestions."/>
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>

@@ -1,0 +1,15 @@
+{
+  "id": "galiasamuel/minimal-edit-sft-qwen25-3b-v1",
+  "title": "Minimal-Edit SFT Qwen25 3B v1",
+  "code_file": "train_sft_lora.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}

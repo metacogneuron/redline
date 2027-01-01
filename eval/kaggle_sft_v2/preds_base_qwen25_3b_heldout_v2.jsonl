@@ -1,0 +1,40 @@
+{"id": "hg001", "pred": "The collection of sensor readings were corrupted during transit."}
+{"id": "hg002", "pred": "The results depend on the initial learning rate."}
+{"id": "hg003", "pred": "We trained an encoder model on three public datasets."}
+{"id": "hg004", "pred": "Last month the lab released a new benchmark suite."}
+{"id": "hg005", "pred": "The new scheduler prevents memory leaks in separate threads."}
+{"id": "hg006", "pred": "Several researchers noted the same anomaly in their logs."}
+{"id": "hg007", "pred": "The script avoids loading the entire archive into memory."}
+{"id": "hg008", "pred": "The study reached a clear conclusion about latency."}
+{"id": "hg009", "pred": "Neither checkpoint exceeded the 4 GB memory ceiling during testing."}
+{"id": "hg010", "pred": "Because the cache was warm, the second query finished in 12 milliseconds."}
+{"id": "hcl001", "pred": "The team conducted an investigation into the timeout bug."}
+{"id": "hcl002", "pred": "This module provides a summary of the validation metrics."}
+{"id": "hcl003", "pred": "The database administrator rolled back the faulty migration."}
+{"id": "hcl004", "pred": "There is a strong correlation linking batch size to variance."}
+{"id": "hcl005", "pred": "The patch handles malformed UTF-8 bytes."}
+{"id": "hcl006", "pred": "We compared three quantization schemes."}
+{"id": "hcl007", "pred": "The parser fails to reject invalid JSON headers."}
+{"id": "hcl008", "pred": "What the profiler revealed was that tokenization required half the time."}
+{"id": "hcl009", "pred": "The router sends short queries to the fast model and complex queries to the large model."}
+{"id": "hcl010", "pred": "Dynamic padding trims wasted compute without altering the training objective."}
+{"id": "hco001", "pred": "With regard to latency numbers, the difference is negligible."}
+{"id": "hco002", "pred": "The two teams worked together on the release notes."}
+{"id": "hco003", "pred": "It should be noted that the test split is completely disjoint."}
+{"id": "hco004", "pred": "The cluster was offline for three hours."}
+{"id": "hco005", "pred": "We got a completely new and novel set of annotations."}
+{"id": "hco006", "pred": "The job failed due to a missing environment variable."}
+{"id": "hco007", "pred": "The final outcome confirmed our earlier guess."}
+{"id": "hco008", "pred": "In most cases, single-pass tagging finishes under ten milliseconds."}
+{"id": "hco009", "pred": "Checkpoint saving lets long training runs resume cleanly after a timeout."}
+{"id": "hco010", "pred": "Precision-weighted metrics penalize false positives more than missed edits."}
+{"id": "hac001", "pred": "This experiment corroborates the hypothesis outlined in Section 2."}
+{"id": "hac002", "pred": "The error rate escalated following the removal of the identity pairs."}
+{"id": "hac003", "pred": "A dependency conflict was encountered on the remote worker."}
+{"id": "hac004", "pred": "The memory savings attributable to 4-bit quantization are substantial."}
+{"id": "hac005", "pred": "The filter eliminates noisy pairs prior to training commencing."}
+{"id": "hac006", "pred": "The two checkpoints exhibited similar performance in spelling."}
+{"id": "hac007", "pred": "The adapter is diminutive; moreover, it integrates seamlessly with the base weights."}
+{"id": "hac008", "pred": "We devised a lightweight filter to protect numeric spans."}
+{"id": "hac009", "pred": "These findings suggest that completion-only loss masking accelerates convergence."}
+{"id": "hac010", "pred": "We assess all checkpoints on both in-domain and unseen diagnostic benchmarks."}

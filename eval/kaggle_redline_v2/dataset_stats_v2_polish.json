@@ -1,0 +1,30 @@
+{
+  "<standard>": {
+    "train_edited": 6210,
+    "train_multi_sent": 2962,
+    "train_identity": 700,
+    "val_total": 100,
+    "mean_edit_ratio": 0.124
+  },
+  "<academic>": {
+    "train_edited": 6203,
+    "train_multi_sent": 2952,
+    "train_identity": 700,
+    "val_total": 100,
+    "mean_edit_ratio": 0.164
+  },
+  "<concise>": {
+    "train_edited": 6203,
+    "train_multi_sent": 2950,
+    "train_identity": 700,
+    "val_total": 100,
+    "mean_edit_ratio": 0.236
+  },
+  "<casual>": {
+    "train_edited": 6210,
+    "train_multi_sent": 2961,
+    "train_identity": 700,
+    "val_total": 100,
+    "mean_edit_ratio": 0.34
+  }
+}

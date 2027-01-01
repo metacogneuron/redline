@@ -1,0 +1,15 @@
+{
+  "id": "galiasamuel/minimal-edit-strong-baselines-v1",
+  "title": "Minimal-Edit Strong Baselines v1",
+  "code_file": "run_strong_baselines.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}
